@@ -23,7 +23,7 @@ const store = {
   set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
 };
 const roll = t => `<span class="roll"><span data-t="${esc(t)}">${esc(t)}</span></span>`;
-const SCOPE = { symposium: "Event Graphics", keyvisual: "Key Visual", editorial: "Editorial Design", package: "Package Design" };
+const SCOPE = { symposium: "Event Graphics", keyvisual: "Campaign Visual", editorial: "Editorial Design", package: "Package Design" };
 
 const card = (w, eager) => `
   <a class="card" href="project.html?id=${encodeURIComponent(w.id)}" data-cursor="view">
@@ -59,9 +59,6 @@ const app = document.getElementById("app");
 
 const pages = {
   home() {
-    const feat = [];
-    const lists = CATS.map(c => byCat(c.id));
-    for (let i = 0; feat.length < 8 && i < 4; i++) lists.forEach(l => l[i] && feat.length < 8 && feat.push(l[i]));
     return `
       <section class="hero">
         <h1 class="hero__title" data-split data-hero>
@@ -76,7 +73,8 @@ const pages = {
       </section>
       <div class="marquee" aria-hidden="true"><div class="marquee__track">${
         Array(2).fill(CATS.map(c => `<span class="marquee__item">${esc(c.label)}</span>`).join("")).join("")}</div></div>
-      <section class="sec">
+      <div id="vx-home"></div>
+      <section class="sec" style="padding-top:clamp(60px,8vw,120px)">
         <div class="sec__head"><h2 class="sec__title" data-split>Index<sup>(${WORKS.length})</sup></h2><span class="mute">Category</span></div>
         <ul class="idx">${CATS.map(c => `
           <li><a href="works.html?cat=${c.id}" data-cat="${c.id}">
@@ -84,10 +82,7 @@ const pages = {
             <span class="idx__count"><span class="n">${String(byCat(c.id).length).padStart(2, "0")} works</span><span class="idx__arrow">→</span></span>
           </a></li>`).join("")}</ul>
       </section>
-      <section class="sec" style="padding-top:0">
-        <div class="sec__head"><h2 class="sec__title" data-split>Selected <span class="serif">work</span></h2><a href="works.html" class="mute">${roll("View all →")}</a></div>
-        <div class="grid feat">${feat.map(w => card(w)).join("")}</div>
-      </section>`;
+`;
   },
 
   works() {
@@ -101,10 +96,10 @@ const pages = {
             ${CATS.map(c => `<button class="chip ${cur === c.id ? "is-on" : ""}" data-filter="${c.id}" role="tab">${esc(c.label)}<sup>${byCat(c.id).length}</sup></button>`).join("")}
           </div>
           <div class="views" aria-label="보기 방식">
-            <button class="chip is-on" data-view="grid">Grid</button><button class="chip" data-view="list">List</button>
+            ${reduce ? "" : `<button class="chip is-on" data-view="vertical">Vertical</button>`}<button class="chip ${reduce ? "is-on" : ""}" data-view="grid">Grid</button><button class="chip" data-view="list">List</button>
           </div>
         </div>
-        <div id="works" data-cat="${cur}" data-view="grid"></div>
+        <div id="works" data-cat="${cur}" data-view="${reduce ? "grid" : "vertical"}"></div>
       </section>`;
   },
 
@@ -176,6 +171,107 @@ const pages = {
 app.innerHTML = (pages[page] || pages.home)();
 app.insertAdjacentHTML("afterend", footerHTML);
 
+/* ---------- vertical showcase (obys 스타일 세로 스크롤) ----------
+   스크롤하면 가운데 열의 작업물이 위로 흘러가고,
+   화면 중앙에 온 작업만 커지면서 컬러로 바뀌고 괄호 프레임이 감쌉니다. */
+const BR = '<path d="M50 0H44C17 5 0 25 0 50s17 45 44 50h6v-9C31 86 19 70 19 50S31 14 50 9z"/>';
+function vertical(box, list) {
+  if (box._vxKill) box._vxKill();
+  const N = list.length;
+  box.innerHTML = `
+    <section class="vx" style="--n:${N}" aria-label="작업물 세로 보기">
+      <div class="vx__stage">
+        <div class="vx__listwrap"><ul class="vx__list">${list.map((w, i) => `<li><button type="button" data-i="${i}">${esc(w.title)}</button></li>`).join("")}</ul></div>
+        <div class="vx__label vx__label--l"><span class="vx__txt"></span></div>
+        <div class="vx__label vx__label--r"><span class="vx__txt"></span></div>
+        <div class="vx__col">${list.map((w, i) => `<a class="vx__item" href="project.html?id=${encodeURIComponent(w.id)}" data-cursor="view" aria-label="${esc(w.title)}"><img src="${esc(thumb(w.cover))}" alt="" ${i < 6 ? "" : 'loading="lazy"'} decoding="async"></a>`).join("")}</div>
+        <svg class="vx__br vx__br--l" viewBox="0 0 50 100" preserveAspectRatio="none" aria-hidden="true">${BR}</svg>
+        <svg class="vx__br vx__br--r" viewBox="0 0 50 100" preserveAspectRatio="none" aria-hidden="true">${BR}</svg>
+        <div class="vx__mob"><b class="vx__txt"></b><span class="vx__txt"></span></div>
+      </div>
+    </section>`;
+  const sec = box.querySelector(".vx"), stage = sec.querySelector(".vx__stage");
+  const items = [...sec.querySelectorAll(".vx__item")];
+  const lis = [...sec.querySelectorAll(".vx__list li")];
+  const ul = sec.querySelector(".vx__list");
+  const brL = sec.querySelector(".vx__br--l"), brR = sec.querySelector(".vx__br--r");
+  const lblBox = [...sec.querySelectorAll(".vx__label")], lbl = [...sec.querySelectorAll(".vx__label .vx__txt")], mob = [...sec.querySelectorAll(".vx__mob .vx__txt")];
+  const ratio = items.map(() => 1.25);
+  items.forEach((a, i) => {
+    const img = a.querySelector("img");
+    const set = () => { if (img.naturalWidth) ratio[i] = gsap.utils.clamp(.62, 1.5, img.naturalHeight / img.naturalWidth); };
+    img.complete ? set() : img.addEventListener("load", set, { once: true });
+  });
+
+  let target = 0, t = 0, active = -1;
+  const st = ScrollTrigger.create({ trigger: sec, start: "top top", end: "bottom bottom", onUpdate: s => { target = s.progress * (N - 1); } });
+  const go = i => {
+    const top = sec.getBoundingClientRect().top + scrollY, len = sec.offsetHeight - innerHeight;
+    const y = top + (N > 1 ? len * i / (N - 1) : 0);
+    window.__lenis ? window.__lenis.scrollTo(y, { duration: 1.2 }) : scrollTo(0, y);
+  };
+  sec.querySelectorAll(".vx__list button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+
+  const setText = (els, txt) => els.forEach((el, k) => {
+    if (el.textContent === txt[k]) return;
+    el.textContent = txt[k];
+    gsap.fromTo(el, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .5, ease: "expo.out" });
+  });
+
+  const render = () => {
+    t += (target - t) * .2;
+    if (Math.abs(target - t) < .0005) t = target;
+    const vh = stage.clientHeight, vw = stage.clientWidth, mobile = vw < 900;
+    const baseW = mobile ? Math.min(vw * .34, 150) : gsap.utils.clamp(120, 180, vw * .11);
+    const K = mobile ? .45 : .4, gap = 6;
+    const w = [], h = [], y = [];
+    let acc = 0;
+    for (let i = 0; i < N; i++) {
+      const s = 1 + K * Math.max(0, 1 - Math.abs(i - t));
+      w[i] = baseW * s; h[i] = w[i] * ratio[i]; y[i] = acc; acc += h[i] + gap;
+    }
+    const f = Math.min(N - 1, Math.floor(t)), fr = t - f, n = Math.min(N - 1, f + 1);
+    const c0 = y[f] + h[f] / 2, c1 = y[n] + h[n] / 2;
+    const off = vh / 2 - (c0 + (c1 - c0) * fr);
+    for (let i = 0; i < N; i++) {
+      const top = y[i] + off;
+      const el = items[i];
+      if (top > vh + 40 || top + h[i] < -40) { el.style.visibility = "hidden"; continue; }
+      const d = Math.min(1, Math.abs(i - t));
+      el.style.visibility = "visible";
+      el.style.width = w[i] + "px"; el.style.height = h[i] + "px";
+      el.style.transform = `translate3d(-50%,${top}px,0)`;
+      el.style.filter = `grayscale(${d})`;
+      el.style.opacity = 1 - d * .25;
+    }
+    // 괄호 프레임
+    const ch = h[f] + (h[n] - h[f]) * fr, cw = w[f] + (w[n] - w[f]) * fr;
+    const bw = gsap.utils.clamp(16, mobile ? 40 : 64, ch * .26), bx = cw / 2 + (mobile ? 8 : 12);
+    [brL, brR].forEach((b, k) => {
+      b.style.width = bw + "px"; b.style.height = ch + "px";
+      b.style.transform = `translate(${k ? bx : -bx - bw}px,${-ch / 2}px)${k ? " scaleX(-1)" : ""}`;
+    });
+    const lx = bx + bw + 28;
+    lblBox[0].style.right = `calc(50% + ${lx}px)`; lblBox[1].style.left = `calc(50% + ${lx}px)`;
+    // 왼쪽 목록
+    const lh = lis[0] ? lis[0].offsetHeight : 20;
+    ul.style.transform = `translate3d(0,${-(t * lh + lh / 2)}px,0)`;
+    const a = Math.round(t);
+    if (a !== active) {
+      active = a;
+      lis.forEach((li, i) => li.classList.toggle("is-on", i === a));
+      items.forEach((el, i) => el.classList.toggle("is-on", i === a));
+      const wk = list[a];
+      setText(lbl, [catLabel(wk.cat), `${SCOPE[wk.cat] || "Design"}, ${wk.year}`]);
+      setText(mob, [wk.title, `${catLabel(wk.cat)} · ${wk.year}`]);
+    }
+  };
+  gsap.ticker.add(render);
+  render();
+  box._vxKill = () => { gsap.ticker.remove(render); st.kill(); box._vxKill = null; };
+  bindCursorTargets(box);
+}
+
 /* ---------- works page: filter + view ---------- */
 const worksBox = document.getElementById("works");
 function drawWorks(animate) {
@@ -187,6 +283,8 @@ function drawWorks(animate) {
       ? `<div class="list idx-like">${list.map(w => `<a class="row-item" href="project.html?id=${encodeURIComponent(w.id)}" data-img="${esc(thumb(w.cover))}"><span class="row-item__t">${esc(w.title)}</span><span class="row-item__c">${esc(catLabel(w.cat))}</span><span class="row-item__y">${w.year}</span></a>`).join("")}</div>`
       : `<div class="grid">${list.map((w, i) => card(w, i < 4)).join("")}</div>`;
   const swap = () => {
+    if (worksBox._vxKill) worksBox._vxKill();
+    if (view === "vertical" && !reduce && list.length) { vertical(worksBox, list); ScrollTrigger.refresh(); return; }
     worksBox.innerHTML = html;
     bindFloat(worksBox.querySelectorAll(".row-item"), el => [el.dataset.img]);
     bindCursorTargets(worksBox);
@@ -307,6 +405,11 @@ document.querySelectorAll("[data-split]").forEach(split);
 bindCursorTargets(document);
 bindFloat(document.querySelectorAll(".idx a"), el => byCat(el.dataset.cat).map(w => thumb(w.cover)));
 drawWorks(false);
+const vxHome = document.getElementById("vx-home");
+if (vxHome) {
+  if (reduce) vxHome.innerHTML = `<section class="sec"><div class="grid">${WORKS.map(w => card(w)).join("")}</div></section>`;
+  else vertical(vxHome, WORKS);
+}
 
 if (finePointer) {
   document.body.classList.add("has-cursor");
