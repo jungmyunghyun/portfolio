@@ -388,6 +388,11 @@ if (!reduce) {
 const curtain = document.querySelector(".curtain");
 // CSS의 translateY(100%)를 GSAP가 px로 읽어 화면을 덮는 문제 방지: 위치를 GSAP 값으로 초기화
 if (hasGsap) gsap.set(curtain, { y: 0, yPercent: 100 });
+// 안전장치: 어떤 이유로든 검은 화면이 남아 있으면 2.5초 뒤 강제로 치움
+let leaving = false;
+const clearCurtain = () => { if (leaving) return; if (hasGsap) { gsap.killTweensOf(curtain); gsap.set(curtain, { y: 0, yPercent: 100 }); } else curtain.style.transform = "translateY(100%)"; };
+setTimeout(clearCurtain, 2500);
+addEventListener("pageshow", e => { if (e.persisted) { leaving = false; clearCurtain(); } });
 if (!reduce) {
   document.addEventListener("click", e => {
     const a = e.target.closest("a");
@@ -396,10 +401,9 @@ if (!reduce) {
     if (url.origin !== location.origin || url.protocol.indexOf("http") !== 0 && url.protocol !== "file:" || a.getAttribute("href").startsWith("#") || a.href.startsWith("mailto:")) return;
     if (url.href === location.href) { e.preventDefault(); return; }
     e.preventDefault();
-    store.set("pt", "1");
+    store.set("pt", "1"); leaving = true;
     gsap.fromTo(curtain, { yPercent: 100 }, { yPercent: 0, duration: .7, ease: "expo.inOut", onComplete: () => { location.href = url.href; } });
   });
-  addEventListener("pageshow", e => { if (e.persisted) gsap.set(curtain, { yPercent: 100 }); });
 }
 
 /* ---------- intro: loader (첫 방문 홈) / curtain ---------- */
