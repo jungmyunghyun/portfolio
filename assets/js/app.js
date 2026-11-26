@@ -118,7 +118,7 @@ const pages = {
           <div><dt>Role</dt><dd>Graphic Design</dd></div>
         </dl>
       </section>
-      <div class="proj-cover"><div class="card__media reveal-mask"><img src="${esc(w.cover)}" alt="${esc(w.title)} 대표 이미지"></div></div>
+      <div class="proj-cover"><div class="proj-cover__media reveal-mask"><img src="${esc(w.cover)}" alt="${esc(w.title)} 대표 이미지"></div></div>
       <div class="gallery">${w.images.map((src, n) => `<figure class="reveal-up"><img src="${esc(src)}" alt="${esc(w.title)} 상세 이미지 ${n + 1}" loading="lazy" decoding="async"></figure>`).join("")}</div>
       <a class="next" href="project.html?id=${encodeURIComponent(next.id)}" data-cursor="view">
         <div class="next__label">Next project</div>
@@ -419,7 +419,8 @@ function initMasks(scope) {
     const img = m.querySelector("img");
     gsap.to(m, { clipPath: "inset(0% 0 0 0)", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: m, start: "top 90%" } });
     gsap.fromTo(img, { scale: 1.3 }, { scale: 1, duration: 1.8, ease: "expo.out", scrollTrigger: { trigger: m, start: "top 90%" } });
-    gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: m, start: "top bottom", end: "bottom top", scrub: true } });
+    // 대표 이미지는 잘리지 않도록 패럴랙스(위아래 이동)를 적용하지 않음
+    if (!m.classList.contains("proj-cover__media")) gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: m, start: "top bottom", end: "bottom top", scrub: true } });
   });
 }
 

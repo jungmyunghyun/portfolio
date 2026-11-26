@@ -171,7 +171,9 @@ a:hover .roll>span,.roll:hover>span{transform:translateY(-100%)}
 .proj-meta dt{color:var(--mute);font-size:13px}
 .proj-meta dd{margin:2px 0 0}
 .proj-cover{padding:0 var(--pad)}
-.proj-cover .card__media{aspect-ratio:16/9}
+/* 대표 이미지: 원본 비율 그대로, 화면 높이 안에 전체가 보이게 */
+.proj-cover__media{display:flex;justify-content:center;overflow:hidden}
+.proj-cover__media img{width:auto;max-width:100%;height:auto;max-height:calc(100svh - 120px);object-fit:contain}
 .gallery{display:grid;gap:clamp(14px,2vw,28px);padding:clamp(14px,2vw,28px) var(--pad) 0}
 .gallery figure{margin:0;overflow:hidden;background:#e2e2df}
 .gallery img{width:100%;height:auto}
