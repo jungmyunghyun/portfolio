@@ -108,17 +108,19 @@ const pages = {
     const w = WORKS[i], next = WORKS[(i + 1) % WORKS.length];
     document.title = `${w.title} — ${S.name}`;
     return `
-      <section class="proj-head">
-        <a href="works.html?cat=${w.cat}" class="mute" style="font-size:14px">${roll("← " + catLabel(w.cat))}</a>
-        <h1 class="proj-title" data-split data-hero style="margin-top:18px">${esc(w.title)}</h1>
-        <dl class="proj-meta" data-fade>
-          <div><dt>Category</dt><dd>${esc(catLabel(w.cat))}</dd></div>
-          <div><dt>Year</dt><dd>${w.year}</dd></div>
-          <div><dt>Scope</dt><dd>${esc(SCOPE[w.cat] || "Design")}</dd></div>
-          <div><dt>Role</dt><dd>Graphic Design</dd></div>
-        </dl>
+      <section class="proj-top">
+        <div class="proj-info">
+          <a href="works.html?cat=${w.cat}" class="mute" style="font-size:14px">${roll("← " + catLabel(w.cat))}</a>
+          <h1 class="proj-title" data-split data-hero>${esc(w.title)}</h1>
+          <dl class="proj-meta" data-fade>
+            <div><dt>Category</dt><dd>${esc(catLabel(w.cat))}</dd></div>
+            <div><dt>Year</dt><dd>${w.year}</dd></div>
+            <div><dt>Scope</dt><dd>${esc(SCOPE[w.cat] || "Design")}</dd></div>
+            <div><dt>Role</dt><dd>Graphic Design</dd></div>
+          </dl>
+        </div>
+        <div class="proj-cover__media reveal-mask"><img src="${esc(w.cover)}" alt="${esc(w.title)} 대표 이미지"></div>
       </section>
-      <div class="proj-cover"><div class="proj-cover__media reveal-mask"><img src="${esc(w.cover)}" alt="${esc(w.title)} 대표 이미지"></div></div>
       <div class="gallery">${w.images.map((src, n) => `<figure class="reveal-up"><img src="${esc(src)}" alt="${esc(w.title)} 상세 이미지 ${n + 1}" loading="lazy" decoding="async"></figure>`).join("")}</div>
       <a class="next" href="project.html?id=${encodeURIComponent(next.id)}" data-cursor="view">
         <div class="next__label">Next project</div>
@@ -446,7 +448,7 @@ if (finePointer) {
 function heroIn() {
   if (reduce) return;
   gsap.from("[data-hero] .wi", { yPercent: 115, duration: 1.3, stagger: .07, ease: "expo.out" });
-  gsap.from(".hero [data-fade], .page-head .toolbar, .proj-head [data-fade]", { y: 30, opacity: 0, duration: 1, delay: .4, stagger: .1, ease: "expo.out" });
+  gsap.from(".hero [data-fade], .page-head .toolbar, .proj-info [data-fade]", { y: 30, opacity: 0, duration: 1, delay: .4, stagger: .1, ease: "expo.out" });
 }
 
 if (!reduce) {
@@ -463,7 +465,7 @@ if (!reduce) {
   });
   // 페이드 업
   document.querySelectorAll("[data-fade]").forEach(el => {
-    if (el.closest(".hero,.proj-head")) return;
+    if (el.closest(".hero,.proj-info")) return;
     gsap.from(el, { y: 40, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
   });
   document.querySelectorAll(".reveal-up").forEach(el => {

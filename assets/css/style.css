@@ -171,9 +171,19 @@ a:hover .roll>span,.roll:hover>span{transform:translateY(-100%)}
 .proj-meta dt{color:var(--mute);font-size:13px}
 .proj-meta dd{margin:2px 0 0}
 .proj-cover{padding:0 var(--pad)}
-/* 대표 이미지: 원본 비율 그대로, 화면 높이 안에 전체가 보이게 */
-.proj-cover__media{display:flex;justify-content:center;overflow:hidden}
-.proj-cover__media img{width:auto;max-width:100%;height:auto;max-height:calc(100svh - 120px);object-fit:contain}
+/* 상세 상단: 왼쪽 타이틀·정보 / 오른쪽 대표 이미지(원본 비율, 잘림 없음) */
+.proj-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);align-items:end;padding:clamp(110px,12vw,150px) var(--pad) 0}
+.proj-info{padding-bottom:4px}
+.proj-info .proj-title{margin-top:18px;font-size:clamp(40px,5.4vw,92px)}
+.proj-info .proj-meta{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}
+.proj-cover__media{display:flex;justify-content:flex-end;overflow:hidden}
+.proj-cover__media img{width:auto;max-width:100%;height:auto;max-height:calc(100svh - 170px);object-fit:contain}
+@media (max-width:899px){
+  .proj-top{grid-template-columns:minmax(0,1fr);align-items:start}
+  .proj-info .proj-title{font-size:clamp(40px,11vw,80px)}
+  .proj-cover__media{justify-content:center}
+  .proj-cover__media img{max-height:80svh}
+}
 .gallery{display:grid;gap:clamp(14px,2vw,28px);padding:clamp(14px,2vw,28px) var(--pad) 0}
 .gallery figure{margin:0;overflow:hidden;background:#e2e2df}
 .gallery img{width:100%;height:auto}
