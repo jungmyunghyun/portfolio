@@ -174,7 +174,8 @@ app.insertAdjacentHTML("afterend", footerHTML);
 /* ---------- vertical showcase (obys 스타일 세로 스크롤) ----------
    스크롤하면 가운데 열의 작업물이 위로 흘러가고,
    화면 중앙에 온 작업만 커지면서 컬러로 바뀌고 괄호 프레임이 감쌉니다. */
-const BR = '<path d="M50 0H44C17 5 0 25 0 50s17 45 44 50h6v-9C31 86 19 70 19 50S31 14 50 9z"/>';
+// 괄호 모양: 가로:세로 비율을 항상 22:100으로 고정해서 찌그러지지 않게 함
+const BR = '<path d="M22 0C7.5 8 0 27 0 50s7.5 42 22 50v-3.2C10.4 88.6 4 71 4 50S10.4 11.4 22 3.2z"/>';
 function vertical(box, list) {
   if (box._vxKill) box._vxKill();
   const N = list.length;
@@ -185,8 +186,8 @@ function vertical(box, list) {
         <div class="vx__label vx__label--l"><span class="vx__txt"></span></div>
         <div class="vx__label vx__label--r"><span class="vx__txt"></span></div>
         <div class="vx__col">${list.map((w, i) => `<a class="vx__item" href="project.html?id=${encodeURIComponent(w.id)}" data-cursor="view" aria-label="${esc(w.title)}"><img src="${esc(thumb(w.cover))}" alt="" ${i < 6 ? "" : 'loading="lazy"'} decoding="async"></a>`).join("")}</div>
-        <svg class="vx__br vx__br--l" viewBox="0 0 50 100" preserveAspectRatio="none" aria-hidden="true">${BR}</svg>
-        <svg class="vx__br vx__br--r" viewBox="0 0 50 100" preserveAspectRatio="none" aria-hidden="true">${BR}</svg>
+        <svg class="vx__br vx__br--l" viewBox="0 0 22 100" aria-hidden="true">${BR}</svg>
+        <svg class="vx__br vx__br--r" viewBox="0 0 22 100" aria-hidden="true">${BR}</svg>
         <div class="vx__mob"><b class="vx__txt"></b><span class="vx__txt"></span></div>
       </div>
     </section>`;
@@ -205,12 +206,23 @@ function vertical(box, list) {
 
   let target = 0, t = 0, active = -1;
   const st = ScrollTrigger.create({ trigger: sec, start: "top top", end: "bottom bottom", onUpdate: s => { target = s.progress * (N - 1); } });
-  const go = i => {
+  const go = (i, dur = 1.2) => {
     const top = sec.getBoundingClientRect().top + scrollY, len = sec.offsetHeight - innerHeight;
     const y = top + (N > 1 ? len * i / (N - 1) : 0);
-    window.__lenis ? window.__lenis.scrollTo(y, { duration: 1.2 }) : scrollTo(0, y);
+    window.__lenis ? window.__lenis.scrollTo(y, { duration: dur, easing: x => 1 - Math.pow(1 - x, 3) }) : scrollTo({ top: y, behavior: "smooth" });
   };
   sec.querySelectorAll(".vx__list button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+
+  // 스크롤을 멈추면 가장 가까운 작업이 괄호 정중앙에 오도록 맞춤
+  let snapT;
+  const snap = () => {
+    if (!st.isActive) return;
+    const i = Math.round(target);
+    if (Math.abs(target - i) < .004) return;
+    go(i, .7);
+  };
+  const onScroll = () => { clearTimeout(snapT); snapT = setTimeout(snap, 160); };
+  addEventListener("scroll", onScroll, { passive: true });
 
   const setText = (els, txt) => els.forEach((el, k) => {
     if (el.textContent === txt[k]) return;
@@ -246,7 +258,7 @@ function vertical(box, list) {
     }
     // 괄호 프레임
     const ch = h[f] + (h[n] - h[f]) * fr, cw = w[f] + (w[n] - w[f]) * fr;
-    const bw = gsap.utils.clamp(16, mobile ? 40 : 64, ch * .26), bx = cw / 2 + (mobile ? 8 : 12);
+    const bw = ch * .22, bx = cw / 2 + (mobile ? 6 : 10);
     [brL, brR].forEach((b, k) => {
       b.style.width = bw + "px"; b.style.height = ch + "px";
       b.style.transform = `translate(${k ? bx : -bx - bw}px,${-ch / 2}px)${k ? " scaleX(-1)" : ""}`;
@@ -268,7 +280,7 @@ function vertical(box, list) {
   };
   gsap.ticker.add(render);
   render();
-  box._vxKill = () => { gsap.ticker.remove(render); st.kill(); box._vxKill = null; };
+  box._vxKill = () => { gsap.ticker.remove(render); st.kill(); clearTimeout(snapT); removeEventListener("scroll", onScroll); box._vxKill = null; };
   bindCursorTargets(box);
 }
 
