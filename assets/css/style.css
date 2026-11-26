@@ -181,8 +181,9 @@ a:hover .roll>span,.roll:hover>span{transform:translateY(-100%)}
 @media (max-width:899px){
   .proj-top{grid-template-columns:minmax(0,1fr);align-items:start}
   .proj-info .proj-title{font-size:clamp(40px,11vw,80px)}
+  /* 아래로 내려오면 상세 이미지와 같은 가로폭(꽉 차게), 높이는 원본 비율대로 */
   .proj-cover__media{justify-content:center}
-  .proj-cover__media img{max-height:80svh}
+  .proj-cover__media img{width:100%;max-height:none}
 }
 .gallery{display:grid;gap:clamp(14px,2vw,28px);padding:clamp(14px,2vw,28px) var(--pad) 0}
 .gallery figure{margin:0;overflow:hidden;background:#e2e2df}
