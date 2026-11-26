@@ -212,6 +212,10 @@ function vertical(box, list) {
     window.__lenis ? window.__lenis.scrollTo(y, { duration: dur, easing: x => 1 - Math.pow(1 - x, 3) }) : scrollTo({ top: y, behavior: "smooth" });
   };
   sec.querySelectorAll(".vx__list button").forEach(b => b.addEventListener("click", () => go(+b.dataset.i)));
+  // 가운데(괄호 안) 작업만 상세 페이지로 이동. 흐릿한 위·아래 작업을 누르면 그 작업으로 스크롤만 합니다.
+  items.forEach((el, i) => el.addEventListener("click", e => {
+    if (i !== Math.round(target)) { e.preventDefault(); e.stopPropagation(); go(i, .8); }
+  }, true));
 
   // 스크롤을 멈추면 가장 가까운 작업이 괄호 정중앙에 오도록 맞춤
   let snapT;
@@ -231,8 +235,8 @@ function vertical(box, list) {
   });
 
   const render = () => {
-    t += (target - t) * .2;
-    if (Math.abs(target - t) < .0005) t = target;
+    t += (target - t) * .55;
+    if (Math.abs(target - t) < .001) t = target;
     const vh = stage.clientHeight, vw = stage.clientWidth, mobile = vw < 900;
     const baseW = mobile ? Math.min(vw * .34, 150) : gsap.utils.clamp(120, 180, vw * .11);
     const K = mobile ? .45 : .4, gap = 6;
@@ -250,11 +254,13 @@ function vertical(box, list) {
       const el = items[i];
       if (top > vh + 40 || top + h[i] < -40) { el.style.visibility = "hidden"; continue; }
       const d = Math.min(1, Math.abs(i - t));
+      // 채도: 중앙에서 0.12칸 안이면 완전 컬러, 0.5칸 밖이면 흑백 (스크롤 위치에 바로 반응)
+      const g = gsap.utils.clamp(0, 1, (d - .12) / .38);
       el.style.visibility = "visible";
       el.style.width = w[i] + "px"; el.style.height = h[i] + "px";
       el.style.transform = `translate3d(-50%,${top}px,0)`;
-      el.style.filter = `grayscale(${d})`;
-      el.style.opacity = 1 - d * .25;
+      el.style.filter = `grayscale(${g})`;
+      el.style.opacity = 1 - g * .2;
     }
     // 괄호 프레임
     const ch = h[f] + (h[n] - h[f]) * fr, cw = w[f] + (w[n] - w[f]) * fr;
@@ -273,6 +279,8 @@ function vertical(box, list) {
       active = a;
       lis.forEach((li, i) => li.classList.toggle("is-on", i === a));
       items.forEach((el, i) => el.classList.toggle("is-on", i === a));
+      const hov = items.find(x => x.matches(":hover"));
+      if (hov) { const on = hov === items[a]; cursor.classList.toggle("is-view", on); cursor.classList.toggle("is-link", !on); }
       const wk = list[a];
       setText(lbl, [catLabel(wk.cat), `${SCOPE[wk.cat] || "Design"}, ${wk.year}`]);
       setText(mob, [wk.title, `${catLabel(wk.cat)} · ${wk.year}`]);
@@ -310,6 +318,7 @@ function drawWorks(animate) {
   else swap();
 }
 document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => {
+  if (b.classList.contains("is-on")) return;
   document.querySelectorAll("[data-filter]").forEach(x => x.classList.toggle("is-on", x === b));
   worksBox.dataset.cat = b.dataset.filter;
   const u = new URL(location.href);
@@ -318,6 +327,7 @@ document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("clic
   drawWorks(true);
 }));
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+  if (b.classList.contains("is-on")) return;
   document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("is-on", x === b));
   worksBox.dataset.view = b.dataset.view;
   drawWorks(true);
@@ -362,7 +372,8 @@ const cursor = document.querySelector(".cursor");
 function bindCursorTargets(scope) {
   if (!finePointer) return;
   scope.querySelectorAll("[data-cursor=view]").forEach(el => {
-    el.addEventListener("mouseenter", () => cursor.classList.add("is-view"));
+    el.addEventListener("mouseenter", () => { if (!el.classList.contains("vx__item") || el.classList.contains("is-on")) cursor.classList.add("is-view"); else cursor.classList.add("is-link"); });
+    el.addEventListener("mouseleave", () => cursor.classList.remove("is-link"));
     el.addEventListener("mouseleave", () => cursor.classList.remove("is-view"));
   });
   scope.querySelectorAll("a:not([data-cursor]),button").forEach(el => {
