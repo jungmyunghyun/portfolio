@@ -386,6 +386,8 @@ if (!reduce) {
 
 /* ---------- page transitions ---------- */
 const curtain = document.querySelector(".curtain");
+// CSS의 translateY(100%)를 GSAP가 px로 읽어 화면을 덮는 문제 방지: 위치를 GSAP 값으로 초기화
+if (hasGsap) gsap.set(curtain, { y: 0, yPercent: 100 });
 if (!reduce) {
   document.addEventListener("click", e => {
     const a = e.target.closest("a");
