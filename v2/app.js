@@ -4,6 +4,8 @@
    ========================================================= */
 {
 const S = window.SITE, CATS = window.CATEGORIES, WORKS = window.WORKS;
+// v2 전용 이름 표기 (좁은 화면에서는 짧은 이름)
+const NAME = "JUNGMYUNGHYUN", SHORT = "MYUNGHYUN";
 const root = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -25,7 +27,7 @@ document.body.insertAdjacentHTML("afterbegin", `
   <canvas class="dots" aria-hidden="true"></canvas>
   <header class="hdr">
     <nav class="pills" aria-label="주요 메뉴">
-      <a class="pill" href="index.html">${esc(S.name)}</a>
+      <a class="pill" href="index.html"><span class="nm-l">${NAME}</span><span class="nm-s">${SHORT}</span></a>
       <a class="pill" href="index.html#work">Work</a>
       <a class="pill" href="index.html#about">About</a>
       <a class="pill" href="#contact">Contact</a>
@@ -43,7 +45,7 @@ const footer = `
       </div>
       <a class="ftr__mail" href="mailto:${esc(S.email)}">${esc(S.email)}</a>
     </div>
-    <span class="fit" data-fit>${esc(S.name)}</span>
+    <span class="fit rv" data-fit>${NAME}</span>
   </footer>`;
 
 /* ---------- 페이지 ---------- */
@@ -55,7 +57,7 @@ const pages = {
         <h1 class="fit" data-fit data-chars>${esc(S.role)}</h1>
         <div class="hero__row">
           <button class="copy" type="button" data-copy="${esc(S.email)}">${esc(S.email)} <span class="ok">· Copied</span></button>
-          <div class="tagline">${CATS.map(c => esc(c.label)).join(" · ")}<br>${esc(S.location)}</div>
+          <div class="tagline">${NAME} · Portfolio ©${new Date().getFullYear()}<br>${CATS.map(c => esc(c.label)).join(" · ")}</div>
         </div>
         <div class="intro">
           <p class="lead rv"><b>정보를 정확하게</b> 정리하고, 브랜드가 <b>오래 기억되도록</b> 만드는 그래픽 디자이너입니다. 심포지엄부터 패키지까지 매체에 맞는 언어로 풀어냅니다.</p>
@@ -77,7 +79,7 @@ const pages = {
       <section class="sec" id="about">
         <div class="sec__h"><h2 class="big rv">About</h2></div>
         <div class="about">
-          <div class="lbl rv">${esc(S.role)} — ${esc(S.location)}</div>
+          <div class="lbl rv">${NAME} — ${esc(S.role)}, ${esc(S.location)}</div>
           <div class="rv">${S.about.map(p => `<p>${esc(p)}</p>`).join("")}</div>
         </div>
         <ul class="rows">${S.experience.map((e, i) => `
@@ -89,7 +91,7 @@ const pages = {
   project() {
     const i = Math.max(0, WORKS.findIndex(w => w.id === qs.get("id")));
     const w = WORKS[i], nx = WORKS[(i + 1) % WORKS.length];
-    document.title = `${w.title} — ${S.name}`;
+    document.title = `${w.title} — ${NAME}`;
     return `
       <section class="p-top">
         <div>
@@ -125,6 +127,11 @@ function drawBoard(cat) {
       <div class="w__frame"><img src="${esc(thumb(w.cover))}" alt="${esc(w.title)}" loading="lazy" decoding="async"></div>
       <div class="w__bot"><span>${esc(catLabel(w.cat))} · ${w.year}</span><span>View <span class="arrow">↗</span></span></div>
     </a>`).join("") : `<p class="empty">아직 등록된 작업이 없어요.</p>`;
+  // 프레임 비율을 이미지 원본 비율에 맞춰 꽉 채움 (너무 길거나 넓은 이미지만 살짝 잘림)
+  board.querySelectorAll(".w__frame img").forEach(img => {
+    const fit = () => { if (img.naturalWidth) img.parentElement.style.aspectRatio = Math.min(1.6, Math.max(.7, img.naturalWidth / img.naturalHeight)); if (window.__lenis) window.__lenis.resize(); };
+    img.complete ? fit() : img.addEventListener("load", fit, { once: true });
+  });
   observe(board.querySelectorAll(".rv"));
   if (window.__lenis) window.__lenis.resize();
 }
@@ -172,12 +179,6 @@ addEventListener("resize", () => { clearTimeout(fitAll._t); fitAll._t = setTimeo
 
 if (!reduce && window.gsap) {
   gsap.from("[data-chars] .ch>span", { yPercent: 110, duration: 1.1, stagger: .025, ease: "expo.out", delay: .1 });
-  // 큰 이름은 화면에 들어올 때 아래에서 올라옴
-  const big = document.querySelector(".ftr .fit");
-  if (big && window.ScrollTrigger) {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.from(big, { yPercent: 40, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: big, start: "top 95%" } });
-  }
 }
 
 /* ---------- 부드러운 스크롤 + 메뉴 이동 ---------- */
@@ -186,7 +187,6 @@ if (!reduce && window.Lenis) {
   window.__lenis = lenis;
   const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
-  if (window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
 }
 const goHash = (hash, now) => {
   const el = hash && hash.length > 1 && document.querySelector(hash);
@@ -216,25 +216,38 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
   b.classList.add("is-done"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("is-done"), 1800);
 }));
 
-/* ---------- 점 격자: 마우스 근처 점이 커지고 진해짐 ---------- */
+/* ---------- 점 격자 ----------
+   50px 간격의 작은 점이 페이지와 함께 스크롤됩니다.
+   마우스 근처 점은 커서에서 살짝 밀려나고, 누르고 있으면 커서 쪽으로 모였다가 놓으면 돌아갑니다. */
 const cv = document.querySelector(".dots"), ctx = cv.getContext("2d");
-let mx = -999, my = -999, sx = -999, sy = -999, need = true;
-const GAP = 28;
-function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); need = true; }
-function draw() {
-  sx += (mx - sx) * .15; sy += (my - sy) * .15;
-  if (need || Math.abs(mx - sx) > .3 || Math.abs(my - sy) > .3) {
-    need = false;
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (let x = GAP / 2; x < innerWidth; x += GAP) for (let y = GAP / 2; y < innerHeight; y += GAP) {
-      const d = Math.hypot(x - sx, y - sy), k = Math.max(0, 1 - d / 140);
-      ctx.fillStyle = `rgba(18,18,17,${.13 + k * .5})`;
-      ctx.beginPath(); ctx.arc(x, y, 1 + k * 1.6, 0, 6.283); ctx.fill();
-    }
+const GAP = 50, R_PUSH = GAP * 6, PUSH = GAP * .25, R_PULL = R_PUSH * 1.25, PULL = GAP * .32;
+const smooth = x => x * x * (3 - 2 * x), easeOut = (x, p) => 1 - Math.pow(1 - x, p);
+let ptr = null, press = { x: 0, y: 0, from: 0, to: 0, t0: 0, ms: 1, p: 2 }, raf = 0;
+const pressNow = now => press.from + (press.to - press.from) * easeOut(Math.min(1, (now - press.t0) / press.ms), press.p);
+function paint(now) {
+  raf = 0;
+  const W = innerWidth, H = innerHeight, k = pressNow(now);
+  ctx.clearRect(0, 0, W, H);
+  ctx.beginPath();
+  for (let x = 0; x <= W + GAP; x += GAP) for (let y = -(scrollY % GAP); y <= H + GAP; y += GAP) {
+    let px = x, py = y;
+    if (ptr) { const dx = x - ptr.x, dy = y - ptr.y, d = Math.hypot(dx, dy); if (d > 0 && d < R_PUSH) { const m = smooth(1 - d / R_PUSH) * PUSH; px += dx / d * m; py += dy / d * m; } }
+    if (k > 0) { const dx = x - press.x, dy = y - press.y, d = Math.hypot(dx, dy); if (d > 0 && d < R_PULL) { const m = smooth(1 - d / R_PULL) * PULL * k; px -= dx / d * m; py -= dy / d * m; } }
+    ctx.moveTo(px + 1, py); ctx.arc(px, py, 1, 0, 6.283);
   }
-  requestAnimationFrame(draw);
+  ctx.fill();
+  if (now - press.t0 < press.ms) raf = requestAnimationFrame(paint);
 }
-size(); addEventListener("resize", size);
-if (fine && !reduce) addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; });
-requestAnimationFrame(draw);
+const ask = () => { raf ||= requestAnimationFrame(paint); };
+function size() { const d = devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.fillStyle = "rgba(50,50,50,.35)"; ask(); }
+const animPress = (to, ms, p) => { press = Object.assign(press, { from: pressNow(performance.now()), to, t0: performance.now(), ms, p }); ask(); };
+size();
+addEventListener("resize", size);
+addEventListener("scroll", ask, { passive: true });
+if (fine && !reduce) {
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") { ptr = { x: e.clientX, y: e.clientY }; ask(); } }, { passive: true });
+  addEventListener("pointerdown", e => { if (e.pointerType === "mouse") { press.x = e.clientX; press.y = e.clientY; animPress(1, 250, 2); } }, { passive: true });
+  addEventListener("pointerup", () => animPress(0, 600, 3));
+  document.documentElement.addEventListener("pointerleave", () => { ptr = null; ask(); });
+}
 }
