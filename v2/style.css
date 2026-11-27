@@ -71,6 +71,8 @@ main,.ftr{position:relative;z-index:1}
 .w__frame{position:relative;aspect-ratio:4/5;background:var(--frame);border-radius:6px;overflow:hidden}
 .w__frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 .w:hover .w__frame img{transform:scale(1.04)}
+.board--grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.board--grid .w,.board--grid .w:nth-child(n){grid-column:auto;margin-top:0;max-width:none!important}
 .w__bot{display:flex;justify-content:space-between;margin-top:12px;font-family:var(--mono);font-size:11px;text-transform:uppercase}
 .arrow{display:inline-block;transition:transform .4s var(--ease)}
 .w:hover .arrow,a:hover>.arrow{transform:translate(3px,-3px)}
@@ -134,6 +136,8 @@ main,.ftr{position:relative;z-index:1}
 @media (max-width:899px){
   .intro,.about,.p-top{grid-template-columns:minmax(0,1fr)}
   .w,.w:nth-child(n){grid-column:1/-1;margin-top:0}
+  .board--grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .board--grid .w:nth-child(n){grid-column:auto}
   .row{grid-template-columns:32px minmax(0,1fr) auto}
   .row__d{display:none}
   .sec{margin-top:14vh}
@@ -145,6 +149,7 @@ main,.ftr{position:relative;z-index:1}
   .pills .pill{height:34px;padding:0 11px;font-size:14px}
   .hdr .pill--mail{display:none}
   .nm-l{display:none}.nm-s{display:inline}
+  .board--grid{grid-template-columns:minmax(0,1fr)}
   .hero__row{flex-direction:column}
   .tagline{text-align:left}
 }

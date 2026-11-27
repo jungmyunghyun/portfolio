@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>관리자 — JUNGMYUNGHYUN</title>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+/*
+  VOICE   조용한 작업 도구. 사이트와 같은 회백색·먹색, 장식 없음
+  IDEA    왼쪽은 편집 책상, 오른쪽은 실제 사이트가 걸린 벽
+  LAYOUT  440px 편집 패널 + 미리보기. 좁은 화면에서는 편집/미리보기 전환
+*/
+:root{--bg:#f4f4f2;--ink:#121211;--mute:#8a8983;--line:rgba(18,18,17,.12);--soft:#e8e8e4;--stage:#dcdcd7;--ok:#1f7a3f;--err:#b3261e;
+  --sans:"General Sans","Pretendard Variable","Pretendard",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app{display:grid;grid-template-columns:440px minmax(0,1fr);height:100vh;height:100dvh}
+/* panel */
+.panel{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);min-height:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px}
+.ph b{font-weight:600;letter-spacing:-.01em}
+.ph small{color:var(--mute);margin-left:6px}
+.status{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.status.dirty{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:4px;padding:0 14px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{height:34px;padding:0 14px;border:0;border-radius:99px;background:transparent;font-weight:500;white-space:nowrap}
+.tab:hover{background:var(--soft)}
+.tab.on{background:var(--ink);color:var(--bg)}
+.pane{display:none;flex:1;overflow:auto;padding:18px;min-height:0}
+.pane.on{display:block}
+.pf{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+/* controls */
+h3{margin:22px 0 10px;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;color:var(--mute)}
+h3:first-child{margin-top:0}
+.f{display:block;margin-bottom:12px}
+.f>span{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.f em{font-style:normal;color:var(--mute);font-size:11px}
+input[type=text],input[type=url],input[type=email],input[type=number],input[type=password],select,textarea{width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:#fff;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg);flex:1}
+.btn.sm{min-height:32px;padding:0 10px;font-size:12px}
+.btn.danger{color:var(--err)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.icon{width:32px;min-height:32px;padding:0;border-radius:8px}
+.check{display:flex;align-items:center;gap:8px;min-height:36px}
+.check input{width:18px;height:18px;accent-color:var(--ink)}
+.note{font-size:12px;color:var(--mute);margin:6px 0 12px}
+/* list items */
+.item{border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:8px}
+.item.off{opacity:.55}
+.ih{display:flex;align-items:center;gap:10px;padding:8px}
+.ih .th{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--soft);flex:none}
+.ih .nm{flex:1;min-width:0;cursor:pointer;padding:4px 0}
+.ih .nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ih .nm small{color:var(--mute)}
+.ih .acts{display:flex;gap:4px;flex:none}
+.ib{padding:4px 12px 14px;border-top:1px solid var(--line)}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.row input{flex:1}
+.cover{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.crop{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--soft)}
+.crop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gl{display:grid;gap:6px;margin-bottom:8px}
+.gi{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:8px}
+.gi img{width:40px;height:40px;object-fit:cover;border-radius:4px;background:var(--soft);flex:none}
+.gi span{flex:1;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.log{font-size:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;max-height:200px;overflow:auto;color:var(--mute)}
+.log:empty{display:none}
+/* stage */
+.stage{display:flex;flex-direction:column;background:var(--stage);min-height:0}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);flex-wrap:wrap}
+.bar select{width:auto;min-width:200px;min-height:34px;padding:4px 8px;font-size:14px}
+.seg{display:flex;background:var(--soft);border-radius:99px;padding:3px}
+.seg button{height:28px;padding:0 12px;border:0;border-radius:99px;background:transparent;font-size:13px}
+.seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bar .sp{flex:1}
+.fw{flex:1;display:flex;justify-content:center;overflow:auto;padding:16px;min-height:0}
+iframe{border:0;background:var(--bg);width:100%;height:100%;border-radius:6px;box-shadow:0 10px 40px -12px rgba(0,0,0,.25);transition:width .3s}
+.mswitch{display:none}
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;transition:.25s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--err)}
+/* responsive: 편집 / 미리보기 전환 */
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .stage{display:none}
+  .app.show-pv .panel{display:none}
+  .app.show-pv .stage{display:flex}
+  .mswitch{display:inline-flex}
+  .bar select{min-width:0;flex:1}
+  .fw{padding:0}
+  iframe{border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="panel">
+    <div class="ph">
+      <div><b id="brand">JUNGMYUNGHYUN</b><small>관리자</small></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="status" id="status">저장됨</span>
+        <button class="btn sm mswitch" data-pv="1">미리보기 →</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="text">텍스트</button>
+      <button class="tab" data-tab="works">작업물</button>
+      <button class="tab" data-tab="layout">레이아웃</button>
+      <button class="tab" data-tab="save">저장 설정</button>
+    </nav>
+    <div class="pane on" id="pane-text"></div>
+    <div class="pane" id="pane-works"></div>
+    <div class="pane" id="pane-layout"></div>
+    <div class="pane" id="pane-save"></div>
+    <div class="pf">
+      <button class="btn primary" id="save">GitHub에 저장</button>
+      <button class="btn" id="revert" title="마지막으로 저장된 상태로 되돌리기">되돌리기</button>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="bar">
+      <button class="btn sm mswitch" data-pv="0">← 편집</button>
+      <select id="pvPage" aria-label="미리볼 페이지"></select>
+      <div class="seg" id="pvDev" role="group" aria-label="화면 크기">
+        <button class="on" data-w="">데스크톱</button><button data-w="820">태블릿</button><button data-w="390">모바일</button>
+      </div>
+      <span class="sp"></span>
+      <button class="btn sm" id="pvReload">새로고침</button>
+      <a class="btn sm" id="pvOpen" href="index.html" target="_blank" rel="noopener">사이트 열기 ↗</a>
+    </div>
+    <div class="fw"><iframe id="pv" title="사이트 미리보기"></iframe></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="filePick" accept="image/*" hidden>
+
+<script>document.write('<script src="../assets/js/data.js?t=' + Date.now() + '"><\/script>')</script>
+<script src="admin.js?v=2"></script>
+</body>
+</html>

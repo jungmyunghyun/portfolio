@@ -3,9 +3,22 @@
    데이터는 기존 사이트와 같은 ../assets/js/data.js 를 함께 씁니다.
    ========================================================= */
 {
+// 관리자 페이지 미리보기: 부모 창(admin.html)에서 편집 중인 데이터를 그대로 사용
+let PREVIEW = false;
+try {
+  if (window.parent !== window && /(^|[?&])preview/.test(location.search) && window.parent.__ADMIN) {
+    const d = window.parent.__ADMIN.get();
+    window.SITE = d.SITE; window.CATEGORIES = d.CATEGORIES; window.WORKS = d.WORKS.filter(w => !w.hidden);
+    PREVIEW = true;
+  }
+} catch (e) {}
 const S = window.SITE, CATS = window.CATEGORIES, WORKS = window.WORKS;
-// v2 전용 이름 표기 (좁은 화면에서는 짧은 이름)
-const NAME = "JUNGMYUNGHYUN", SHORT = "MYUNGHYUN";
+// 레이아웃 설정 (관리자 페이지 → 레이아웃 탭)
+const L = Object.assign({ sections: ["work", "fields", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true }, S.layout || {});
+// 이름 표기 (좁은 화면에서는 짧은 이름)
+const NAME = S.name || "JUNGMYUNGHYUN", SHORT = S.shortName || NAME;
+// 이미지 경로: assets/images/... 처럼 저장된 경로는 v2 폴더 기준으로 보정
+const src = u => !u ? "" : /^(https?:|data:|blob:|\/)/.test(u) ? u : "../" + u;
 const root = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -15,19 +28,21 @@ const qs = new URLSearchParams(location.search);
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const catLabel = id => (CATS.find(c => c.id === id) || {}).label || id;
-const thumb = u => u.replace("/2048/", "/1024/");
+const thumb = u => src(u).replace("/2048/", "/1024/");
 const byCat = id => WORKS.filter(w => w.cat === id);
 const SCOPE = { symposium: "Event Graphics", keyvisual: "Campaign Visual", editorial: "Editorial Design", package: "Package Design" };
 // 작업 한 줄 설명: data.js 에 desc 를 적으면 그 문장이 우선합니다.
 const DESC = { symposium: "학술 심포지엄 아이덴티티와 행사 그래픽", keyvisual: "제약 브랜드 캠페인 키비주얼", editorial: "보고서·브로슈어 편집 디자인", package: "제품 패키지와 브랜드 적용" };
 const desc = w => w.desc || DESC[w.cat] || "";
+const catDesc = c => c.desc || DESC[c.id] || "";
+const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 
 /* ---------- 공통: 헤더 / 점 격자 / 푸터 ---------- */
 document.body.insertAdjacentHTML("afterbegin", `
   <canvas class="dots" aria-hidden="true"></canvas>
   <header class="hdr">
     <nav class="pills" aria-label="주요 메뉴">
-      <a class="pill" href="index.html"><span class="nm-l">${NAME}</span><span class="nm-s">${SHORT}</span></a>
+      <a class="pill" href="index.html"><span class="nm-l">${esc(NAME)}</span><span class="nm-s">${esc(SHORT)}</span></a>
       <a class="pill" href="index.html#work">Work</a>
       <a class="pill" href="index.html#about">About</a>
       <a class="pill" href="#contact">Contact</a>
@@ -45,55 +60,44 @@ const footer = `
       </div>
       <a class="ftr__mail" href="mailto:${esc(S.email)}">${esc(S.email)}</a>
     </div>
-    <span class="fit rv" data-fit>${NAME}</span>
+    <span class="fit rv" data-fit>${esc(NAME)}</span>
   </footer>`;
 
 /* ---------- 페이지 ---------- */
 const app = document.getElementById("app");
 const pages = {
   home() {
-    return `
-      <section class="hero">
-        <h1 class="fit" data-fit data-chars>${esc(S.role)}</h1>
-        <div class="hero__row">
-          <button class="copy" type="button" data-copy="${esc(S.email)}">${esc(S.email)} <span class="ok">· Copied</span></button>
-          <div class="tagline">${NAME} · Portfolio ©${new Date().getFullYear()}<br>${CATS.map(c => esc(c.label)).join(" · ")}</div>
-        </div>
-        <div class="intro">
-          <p class="lead rv"><b>정보를 정확하게</b> 정리하고, 브랜드가 <b>오래 기억되도록</b> 만드는 그래픽 디자이너입니다. 심포지엄부터 패키지까지 매체에 맞는 언어로 풀어냅니다.</p>
-          <div class="expert rv"><h3>Expertise</h3><ul>${S.services.map(s => `<li>${esc(s)}</li>`).join("")}</ul></div>
-        </div>
-      </section>
-
+    const SECTIONS = {
+      work: () => `
       <section class="sec" id="work">
         <div class="sh rv"><h2><b>Selected<br>work</b></h2><span>${WORKS.length} Projects</span></div>
         <div class="filters rv" role="tablist" aria-label="카테고리">
           <button class="pill is-on" data-f="all" role="tab">All<sup>${WORKS.length}</sup></button>
-          ${CATS.map(c => `<button class="pill" data-f="${c.id}" role="tab">${esc(c.label)}<sup>${byCat(c.id).length}</sup></button>`).join("")}
+          ${CATS.map(c => `<button class="pill" data-f="${esc(c.id)}" role="tab">${esc(c.label)}<sup>${byCat(c.id).length}</sup></button>`).join("")}
         </div>
-        <div class="board" id="board"></div>
-      </section>
-
+        <div class="board${L.stagger ? "" : " board--grid"}" id="board"></div>
+      </section>`,
+      fields: () => `
       <section class="sec" id="fields">
         <div class="sh rv"><h2><b>Things I design<br>by field</b></h2><span>${CATS.length} Categories</span></div>
         <ul class="rows">${CATS.map((c, i) => `
-          <li><a class="row rv" href="#work" data-jump="${c.id}">
+          <li><a class="row rv" href="#work" data-jump="${esc(c.id)}">
             <span class="row__n">${String(i + 1).padStart(2, "0")}</span>
             <span class="row__t">${esc(c.label)}</span>
-            <span class="row__d">${esc(DESC[c.id] || "")} · ${byCat(c.id).length} work${byCat(c.id).length > 1 ? "s" : ""}</span>
+            <span class="row__d">${esc(catDesc(c))} · ${byCat(c.id).length} work${byCat(c.id).length > 1 ? "s" : ""}</span>
             <span class="row__v">View <i>→</i></span>
           </a></li>`).join("")}
         </ul>
-      </section>
-
+      </section>`,
+      about: () => `
       <section class="sec" id="about">
         <div class="sh rv"><h2><b>About</b></h2><span>${esc(S.role)}, ${esc(S.location)}</span></div>
         <div class="about">
-          <div class="lbl rv">${NAME}</div>
+          <div class="lbl rv">${esc(NAME)}</div>
           <div class="rv">${S.about.map(p => `<p>${esc(p)}</p>`).join("")}</div>
         </div>
-      </section>
-
+      </section>`,
+      experience: () => `
       <section class="sec" id="experience">
         <div class="sh rv"><h2><b>Experience</b></h2><span>Career</span></div>
         <ul class="rows">${S.experience.map((e, i) => `
@@ -104,10 +108,25 @@ const pages = {
             <span class="row__v">${esc(e.year)}</span>
           </div></li>`).join("")}
         </ul>
-      </section>`;
+      </section>`
+    };
+    return `
+      <section class="hero">
+        <h1 class="fit" data-fit data-chars>${esc(S.heroTitle || S.role)}</h1>
+        <div class="hero__row">
+          <button class="copy" type="button" data-copy="${esc(S.email)}">${esc(S.email)} <span class="ok">· Copied</span></button>
+          <div class="tagline">${esc(NAME)} · Portfolio ©${new Date().getFullYear()}<br>${CATS.map(c => esc(c.label)).join(" · ")}</div>
+        </div>
+        <div class="intro">
+          <p class="lead rv">${bold(S.lead || S.intro || "")}</p>
+          <div class="expert rv"><h3>Expertise</h3><ul>${S.services.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        </div>
+      </section>
+      ${L.sections.filter(k => SECTIONS[k] && !L.hiddenSections.includes(k)).map(k => SECTIONS[k]()).join("")}`;
   },
 
   project() {
+    if (!WORKS.length) return `<section class="p-top"><p>작업이 없어요.</p></section>`;
     const i = Math.max(0, WORKS.findIndex(w => w.id === qs.get("id")));
     const w = WORKS[i], nx = WORKS[(i + 1) % WORKS.length];
     document.title = `${w.title} — ${NAME}`;
@@ -123,9 +142,9 @@ const pages = {
             <div><dt>Role</dt><dd>Graphic Design</dd></div>
           </dl>
         </div>
-        <div class="p-cover rv"><img src="${esc(w.cover)}" alt="${esc(w.title)} 대표 이미지"></div>
+        <div class="p-cover rv"><img src="${esc(src(w.cover))}" alt="${esc(w.title)} 대표 이미지"></div>
       </section>
-      <div class="gallery">${w.images.map((s, n) => `<img class="rv" src="${esc(s)}" alt="${esc(w.title)} 상세 이미지 ${n + 1}" loading="lazy" decoding="async">`).join("")}</div>
+      <div class="gallery">${(w.images || []).map((s, n) => `<img class="rv" src="${esc(src(s))}" alt="${esc(w.title)} 상세 이미지 ${n + 1}" loading="lazy" decoding="async">`).join("")}</div>
       <a class="next" href="project.html?id=${encodeURIComponent(nx.id)}">
         <div><div class="lbl">Next project</div><div class="big">${esc(nx.title)}</div></div>
         <span class="big arrow">↗</span>
@@ -137,23 +156,25 @@ app.insertAdjacentHTML("afterend", footer);
 
 /* ---------- 작업 보드 + 필터 ---------- */
 const board = document.getElementById("board");
+const FRAME = { portrait: "4/5", square: "1/1", landscape: "4/3" };
 function drawBoard(cat) {
   if (!board) return;
   const list = cat === "all" ? WORKS : byCat(cat);
   board.innerHTML = list.length ? list.map(w => `
     <a class="w rv" href="project.html?id=${encodeURIComponent(w.id)}">
       <div class="w__top"><span class="w__t">${esc(w.title)}</span><span class="w__d">${esc(desc(w))}</span></div>
-      <div class="w__frame"><img src="${esc(thumb(w.cover))}" alt="${esc(w.title)}" loading="lazy" decoding="async"></div>
+      <div class="w__frame"${FRAME[L.frame] ? ` style="aspect-ratio:${FRAME[L.frame]}"` : ""}><img src="${esc(thumb(w.cover))}" alt="${esc(w.title)}" loading="lazy" decoding="async" style="object-position:${esc(w.focus || "50% 50%")}"></div>
       <div class="w__bot"><span>${esc(catLabel(w.cat))} · ${w.year}</span><span>View <span class="arrow">↗</span></span></div>
     </a>`).join("") : `<p class="empty">아직 등록된 작업이 없어요.</p>`;
   // 프레임 비율을 이미지 원본 비율에 맞춰 꽉 채움 (너무 길거나 넓은 이미지만 살짝 잘림)
   board.querySelectorAll(".w__frame img").forEach(img => {
     const fit = () => {
       if (!img.naturalWidth) return;
-      const r = Math.min(1.6, Math.max(.7, img.naturalWidth / img.naturalHeight));
-      img.parentElement.style.aspectRatio = r;
-      // 세로로 긴 작업이 화면보다 커지지 않도록 카드 폭을 제한 (높이 최대 화면의 82%)
-      img.closest(".w").style.maxWidth = `calc(82svh * ${r.toFixed(3)})`;
+      const fixed = FRAME[L.frame];
+      const r = fixed ? (([a, b]) => a / b)(fixed.split("/").map(Number)) : Math.min(1.6, Math.max(.7, img.naturalWidth / img.naturalHeight));
+      if (!fixed) img.parentElement.style.aspectRatio = r;
+      // 세로로 긴 작업이 화면보다 커지지 않도록 카드 폭을 제한 (높이 최대: 레이아웃 설정값, 기본 화면의 82%)
+      if (L.stagger) img.closest(".w").style.maxWidth = `calc(${+L.maxCardHeight || 82}svh * ${r.toFixed(3)})`;
       if (window.__lenis) window.__lenis.resize();
     };
     img.complete ? fit() : img.addEventListener("load", fit, { once: true });
@@ -231,7 +252,9 @@ document.addEventListener("click", e => {
   const norm = p => p.replace(/index\.html$/, "");
   if (norm(url.pathname) === norm(location.pathname) && url.hash) { if (goHash(url.hash)) { e.preventDefault(); history.replaceState(null, "", url.hash); } return; }
   // 다른 페이지로 갈 때 살짝 페이드
-  if (a.target === "_blank" || url.origin !== location.origin || e.metaKey || e.ctrlKey || reduce) return;
+  if (a.target === "_blank" || url.origin !== location.origin || e.metaKey || e.ctrlKey) return;
+  if (PREVIEW) { e.preventDefault(); url.searchParams.set("preview", "1"); location.href = url.href; return; }
+  if (reduce) return;
   e.preventDefault();
   document.body.style.transition = "opacity .25s"; document.body.style.opacity = "0";
   setTimeout(() => { location.href = url.href; }, 230);
@@ -271,6 +294,7 @@ function paint(now) {
 const ask = () => { raf ||= requestAnimationFrame(paint); };
 function size() { const d = devicePixelRatio || 1; cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.fillStyle = "rgba(50,50,50,.35)"; ask(); }
 const animPress = (to, ms, p) => { press = Object.assign(press, { from: pressNow(performance.now()), to, t0: performance.now(), ms, p }); ask(); };
+if (!L.dots) cv.style.display = "none";
 size();
 addEventListener("resize", size);
 addEventListener("scroll", ask, { passive: true });
