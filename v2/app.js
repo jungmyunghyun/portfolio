@@ -66,24 +66,43 @@ const pages = {
       </section>
 
       <section class="sec" id="work">
-        <div class="sec__h">
-          <h2 class="big rv">Selected<br>work</h2>
-          <div class="filters rv" role="tablist" aria-label="카테고리">
-            <button class="pill is-on" data-f="all" role="tab">All<sup>${WORKS.length}</sup></button>
-            ${CATS.map(c => `<button class="pill" data-f="${c.id}" role="tab">${esc(c.label)}<sup>${byCat(c.id).length}</sup></button>`).join("")}
-          </div>
+        <div class="sh rv"><h2><b>Selected<br>work</b></h2><span>${WORKS.length} Projects</span></div>
+        <div class="filters rv" role="tablist" aria-label="카테고리">
+          <button class="pill is-on" data-f="all" role="tab">All<sup>${WORKS.length}</sup></button>
+          ${CATS.map(c => `<button class="pill" data-f="${c.id}" role="tab">${esc(c.label)}<sup>${byCat(c.id).length}</sup></button>`).join("")}
         </div>
         <div class="board" id="board"></div>
       </section>
 
+      <section class="sec" id="fields">
+        <div class="sh rv"><h2><b>Things I design<br>by field</b></h2><span>${CATS.length} Categories</span></div>
+        <ul class="rows">${CATS.map((c, i) => `
+          <li><a class="row rv" href="#work" data-jump="${c.id}">
+            <span class="row__n">${String(i + 1).padStart(2, "0")}</span>
+            <span class="row__t">${esc(c.label)}</span>
+            <span class="row__d">${esc(DESC[c.id] || "")} · ${byCat(c.id).length} work${byCat(c.id).length > 1 ? "s" : ""}</span>
+            <span class="row__v">View <i>→</i></span>
+          </a></li>`).join("")}
+        </ul>
+      </section>
+
       <section class="sec" id="about">
-        <div class="sec__h"><h2 class="big rv">About</h2></div>
+        <div class="sh rv"><h2><b>About</b></h2><span>${esc(S.role)}, ${esc(S.location)}</span></div>
         <div class="about">
-          <div class="lbl rv">${NAME} — ${esc(S.role)}, ${esc(S.location)}</div>
+          <div class="lbl rv">${NAME}</div>
           <div class="rv">${S.about.map(p => `<p>${esc(p)}</p>`).join("")}</div>
         </div>
+      </section>
+
+      <section class="sec" id="experience">
+        <div class="sh rv"><h2><b>Experience</b></h2><span>Career</span></div>
         <ul class="rows">${S.experience.map((e, i) => `
-          <li class="rv"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${esc(e.title)}</span><span class="d">${esc(e.place)}</span><span class="r">${esc(e.year)}</span></li>`).join("")}
+          <li><div class="row rv">
+            <span class="row__n">${String(i + 1).padStart(2, "0")}</span>
+            <span class="row__t">${esc(e.title)}</span>
+            <span class="row__d">${esc(e.place)}</span>
+            <span class="row__v">${esc(e.year)}</span>
+          </div></li>`).join("")}
         </ul>
       </section>`;
   },
@@ -142,6 +161,10 @@ function drawBoard(cat) {
   observe(board.querySelectorAll(".rv"));
   if (window.__lenis) window.__lenis.resize();
 }
+document.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", () => {
+  const b = document.querySelector(`[data-f="${a.dataset.jump}"]`);
+  if (b && !b.classList.contains("is-on")) b.click();
+}));
 document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => {
   if (b.classList.contains("is-on")) return;
   document.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("is-on", x === b));
