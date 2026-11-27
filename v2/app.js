@@ -129,7 +129,14 @@ function drawBoard(cat) {
     </a>`).join("") : `<p class="empty">아직 등록된 작업이 없어요.</p>`;
   // 프레임 비율을 이미지 원본 비율에 맞춰 꽉 채움 (너무 길거나 넓은 이미지만 살짝 잘림)
   board.querySelectorAll(".w__frame img").forEach(img => {
-    const fit = () => { if (img.naturalWidth) img.parentElement.style.aspectRatio = Math.min(1.6, Math.max(.7, img.naturalWidth / img.naturalHeight)); if (window.__lenis) window.__lenis.resize(); };
+    const fit = () => {
+      if (!img.naturalWidth) return;
+      const r = Math.min(1.6, Math.max(.7, img.naturalWidth / img.naturalHeight));
+      img.parentElement.style.aspectRatio = r;
+      // 세로로 긴 작업이 화면보다 커지지 않도록 카드 폭을 제한 (높이 최대 화면의 82%)
+      img.closest(".w").style.maxWidth = `calc(82svh * ${r.toFixed(3)})`;
+      if (window.__lenis) window.__lenis.resize();
+    };
     img.complete ? fit() : img.addEventListener("load", fit, { once: true });
   });
   observe(board.querySelectorAll(".rv"));

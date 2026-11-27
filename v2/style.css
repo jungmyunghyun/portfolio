@@ -61,8 +61,8 @@ main,.ftr{position:relative;z-index:1}
 
 /* ---------- Work board: 엇갈린 2열 ---------- */
 .board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2.4vw,40px);row-gap:clamp(56px,7vw,110px);align-items:start}
-.w{display:block;grid-column:1/6}
-.w:nth-child(even){grid-column:7/13;margin-top:clamp(80px,12vw,200px)}
+.w{display:block;grid-column:1/6;width:100%}
+.w:nth-child(even){grid-column:7/13;margin-top:clamp(80px,12vw,200px);justify-self:end;width:100%}
 .w:nth-child(4n+3){grid-column:2/7}
 .w:nth-child(4n+4){grid-column:8/13}
 .w__top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
