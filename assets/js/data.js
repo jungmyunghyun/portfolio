@@ -78,7 +78,7 @@ window.CATEGORIES = [
 window.WORKS_ALL = [
   {
     "id": "value-up-symposium",
-    "title": "Value-Up Symposium",
+    "title": "Value-Up\nSymposium",
     "cat": "symposium",
     "year": 2026,
     "desc": "학술 심포지엄 아이덴티티와 행사 그래픽",

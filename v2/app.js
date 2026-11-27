@@ -129,7 +129,7 @@ const pages = {
     if (!WORKS.length) return `<section class="p-top"><p>작업이 없어요.</p></section>`;
     const i = Math.max(0, WORKS.findIndex(w => w.id === qs.get("id")));
     const w = WORKS[i], nx = WORKS[(i + 1) % WORKS.length];
-    document.title = `${w.title} — ${NAME}`;
+    document.title = `${String(w.title).replace(/\s+/g, " ")} — ${NAME}`;
     return `
       <section class="p-top">
         <div>
@@ -221,9 +221,26 @@ function fitAll() {
   });
 }
 /* 글자 단위로 올라오는 제목 */
+// 줄바꿈: 관리자 페이지에서 Enter로 넣은 줄바꿈 그대로, 그 외에는 단어 사이에서만 줄이 바뀜
 document.querySelectorAll("[data-chars]").forEach(el => {
-  el.innerHTML = [...el.textContent].map(c => c === " " ? " " : `<span class="ch"><span>${esc(c)}</span></span>`).join("");
+  el.innerHTML = el.textContent.trim().split(/\n/).map(line =>
+    line.trim().split(/\s+/).filter(Boolean).map(word =>
+      `<span class="wd">${[...word].map(c => `<span class="ch"><span>${esc(c)}</span></span>`).join("")}</span>`
+    ).join(" ")
+  ).join("<br>");
 });
+// 한 단어가 화면보다 길면 제목 글자 크기를 줄여서 맞춤
+function fitTitles() {
+  document.querySelectorAll(".p-title").forEach(el => {
+    el.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    const widest = () => Math.max(...[...el.querySelectorAll(".wd")].map(w => w.scrollWidth));
+    while (fs > 20 && widest() > el.clientWidth) { fs -= 2; el.style.fontSize = fs + "px"; }
+  });
+}
+fitTitles();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(fitTitles);
+addEventListener("resize", () => { clearTimeout(fitTitles._t); fitTitles._t = setTimeout(fitTitles, 120); });
 fitAll();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitAll);
 addEventListener("resize", () => { clearTimeout(fitAll._t); fitAll._t = setTimeout(fitAll, 100); });

@@ -65,7 +65,7 @@ pv.addEventListener("load", () => {
 });
 function fillPages() {
   const sel = $("#pvPage"), cur = sel.value || "home";
-  sel.innerHTML = `<option value="home">홈</option>` + D.WORKS.map(w => `<option value="${esc(w.id)}">작업 · ${esc(w.title)}</option>`).join("");
+  sel.innerHTML = `<option value="home">홈</option>` + D.WORKS.map(w => `<option value="${esc(w.id)}">작업 · ${esc(String(w.title).replace(/\s+/g, " "))}</option>`).join("");
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : "home";
 }
 $("#pvPage").addEventListener("change", () => reload(true));
@@ -116,7 +116,7 @@ function paneText() {
     <h3>기본 정보</h3>
     <div class="two">${field("이름", "SITE.name")}${field("짧은 이름 <em>(휴대폰 메뉴)</em>", "SITE.shortName")}</div>
     <div class="two">${field("직함", "SITE.role")}${field("지역", "SITE.location")}</div>
-    ${field("첫 화면 큰 제목", "SITE.heroTitle", { hint: "비우면 직함이 들어가요" })}
+    ${field("첫 화면 큰 제목", "SITE.heroTitle", { area: 1, rows: 2, hint: "Enter로 줄바꿈 · 비우면 직함" })}
     ${field("첫 화면 소개 문장", "SITE.lead", { area: 1, rows: 4, hint: "**두 별표** 사이 글자는 검게 강조" })}
     <h3>연락처</h3>
     <div class="two">${field("이메일", "SITE.email", { type: "email" })}${field("전화", "SITE.phone")}</div>
@@ -153,7 +153,7 @@ function paneWorks() {
       <div class="item${w.hidden ? " off" : ""}">
         <div class="ih">
           <img class="th" src="${esc(imgSrc(w.cover))}" alt="" style="object-position:${esc(w.focus)}">
-          <div class="nm" data-act="toggle" data-i="${i}" role="button" tabindex="0"><b>${esc(w.title || "제목 없음")}</b><small>${esc(catName(w.cat))} · ${esc(w.year)}${w.hidden ? " · 숨김" : ""}</small></div>
+          <div class="nm" data-act="toggle" data-i="${i}" role="button" tabindex="0"><b>${esc((w.title || "제목 없음").replace(/\s+/g, " "))}</b><small>${esc(catName(w.cat))} · ${esc(w.year)}${w.hidden ? " · 숨김" : ""}</small></div>
           <div class="acts">
             <button class="btn icon" data-act="up" data-i="${i}" aria-label="위로" ${i ? "" : "disabled"}>↑</button>
             <button class="btn icon" data-act="down" data-i="${i}" aria-label="아래로" ${i < D.WORKS.length - 1 ? "" : "disabled"}>↓</button>
@@ -161,7 +161,7 @@ function paneWorks() {
           </div>
         </div>
         ${open.has(w.id) ? `<div class="ib">
-          ${field("제목", `WORKS.${i}.title`, { re: 0 })}
+          ${field("제목", `WORKS.${i}.title`, { area: 1, rows: 2, hint: "Enter로 줄을 바꾸면 상세 페이지 제목도 그 자리에서 바뀌어요" })}
           <div class="two">
             <label class="f"><span>분류</span><select data-k="WORKS.${i}.cat" data-re="1">${D.CATEGORIES.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("")}</select></label>
             ${field("연도", `WORKS.${i}.year`, { type: "number", t: "num" })}
@@ -404,7 +404,7 @@ $("#save").addEventListener("click", async () => {
         const ext = u.startsWith("data:image/webp") ? "webp" : u.startsWith("data:image/png") ? "png" : "jpg";
         const path = `assets/images/${slug(w.id)}-${tag}-${stamp}${n++}.${ext}`;
         btn.textContent = `이미지 올리는 중 (${n})…`; log("이미지 저장: " + path);
-        await putFile(path, u.split(",")[1], `관리자: ${w.title} 이미지 추가`);
+        await putFile(path, u.split(",")[1], `관리자: ${String(w.title).replace(/\s+/g, " ")} 이미지 추가`);
         return path;
       };
       w.cover = await fix(w.cover, "cover");

@@ -129,6 +129,7 @@ main,.ftr{position:relative;z-index:1}
 /* reveal */
 .rv{opacity:0;transform:translateY(28px)}
 .reduce .rv,.no-anim .rv{opacity:1;transform:none}
+.wd{display:inline-block;white-space:nowrap}
 .ch{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .ch>span{display:inline-block}
 
