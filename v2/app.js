@@ -162,9 +162,9 @@ function drawBoard(cat) {
   const list = cat === "all" ? WORKS : byCat(cat);
   board.innerHTML = list.length ? list.map(w => `
     <a class="w rv" href="project.html?id=${encodeURIComponent(w.id)}">
-      <div class="w__top"><span class="w__t">${esc(w.title)}</span><span class="w__d">${esc(desc(w))}</span></div>
+      <div class="w__top"><span class="w__t">${esc(w.title)}</span><span class="w__d">${w.client ? esc(w.client) + " · " : ""}${esc(w.year)}</span></div>
       <div class="w__frame"${FRAME[L.frame] ? ` style="aspect-ratio:${FRAME[L.frame]}"` : ""}><img src="${esc(thumb(w.cover))}" alt="${esc(w.title)}" loading="lazy" decoding="async" style="object-position:${esc(w.focus || "50% 50%")}"></div>
-      <div class="w__bot"><span>${esc(catLabel(w.cat))} · ${w.year}</span><span>View <span class="arrow">↗</span></span></div>
+      <div class="w__bot"><span>${esc(catLabel(w.cat))}</span><span>View <span class="arrow">↗</span></span></div>
     </a>`).join("") : `<p class="empty">아직 등록된 작업이 없어요.</p>`;
   // 프레임 비율을 이미지 원본 비율에 맞춰 꽉 채움 (너무 길거나 넓은 이미지만 살짝 잘림)
   board.querySelectorAll(".w__frame img").forEach(img => {

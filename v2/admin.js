@@ -166,7 +166,7 @@ function paneWorks() {
             <label class="f"><span>분류</span><select data-k="WORKS.${i}.cat" data-re="1">${D.CATEGORIES.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("")}</select></label>
             ${field("연도", `WORKS.${i}.year`, { type: "number", t: "num" })}
           </div>
-          ${field("한 줄 설명", `WORKS.${i}.desc`, { hint: "작업 카드 오른쪽 위" })}
+          ${field("클라이언트", `WORKS.${i}.client`, { hint: "작업 카드 오른쪽 위에 연도와 함께 표시" })}
           <span class="note" style="display:block;margin:0 0 4px">대표 이미지 · 썸네일 보이는 위치</span>
           <div class="cover">
             <div class="crop"><img src="${esc(imgSrc(w.cover))}" alt="" style="object-position:${esc(w.focus)}"></div>
@@ -268,7 +268,7 @@ document.addEventListener("click", async e => {
     case "view": showWork(W.id); return;
     case "work-add": {
       const id = uniqueId("new-work");
-      D.WORKS.unshift({ id, title: "새 작업", cat: D.CATEGORIES[0].id, year: new Date().getFullYear(), desc: "", cover: "", images: [], focus: "50% 50%", hidden: true });
+      D.WORKS.unshift({ id, title: "새 작업", cat: D.CATEGORIES[0].id, year: new Date().getFullYear(), client: "", desc: "", cover: "", images: [], focus: "50% 50%", hidden: true });
       open.add(id); toast("맨 위에 새 작업을 만들었어요. 다 채우면 '표시'를 눌러 주세요."); break;
     }
     case "work-del":
