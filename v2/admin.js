@@ -14,7 +14,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const DRAFT = "pf-admin-draft", CFG = "pf-admin-github";
-const LAYOUT0 = { sections: ["work", "fields", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true };
+const LAYOUT0 = { sections: ["work", "fields", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true, maxWidth: 1680 };
 const SEC_NAMES = { work: "작업 목록 (Selected work)", fields: "분류 목록 (By field)", about: "소개 (About)", experience: "경력 (Experience)" };
 
 /* ---------- 데이터 ---------- */
@@ -100,7 +100,7 @@ function bind(root) {
       if (el.dataset.re) render();
       changed();
     });
-    if (el.type === "range") el.addEventListener("input", () => { setP(p, Number(el.value)); const o = el.parentElement.querySelector("output"); if (o) o.textContent = el.value; changed(); });
+    if (el.type === "range") el.addEventListener("input", () => { setP(p, Number(el.value)); const o = el.parentElement.querySelector("output"); if (o) o.textContent = el.dataset.wout ? (+el.value >= 2560 ? "제한 없음" : el.value + "px") : el.value; changed(); });
   });
 }
 const field = (label, k, opts = {}) => `<label class="f"><span>${label}${opts.hint ? ` <em>${opts.hint}</em>` : ""}</span>${
@@ -209,6 +209,9 @@ function paneLayout() {
     <label class="f"><span>썸네일 프레임 비율</span><select data-k="SITE.layout.frame">
       <option value="fit">작업 원본 비율 (꽉 차게)</option><option value="portrait">세로 4:5</option><option value="square">정사각형 1:1</option><option value="landscape">가로 4:3</option></select></label>
     <label class="f"><span>카드 최대 높이 <output>${L.maxCardHeight}</output>% <em>(화면 높이 대비, 엇갈린 2열에서)</em></span><input type="range" min="50" max="100" step="2" data-k="SITE.layout.maxCardHeight" data-t="num"></label>
+    <h3>화면 폭</h3>
+    <label class="f"><span>콘텐츠 최대 폭 <output>${+L.maxWidth >= 2560 ? "제한 없음" : L.maxWidth + "px"}</output> <em>(큰 모니터에서 내용이 이 폭 안에 모여요)</em></span><input type="range" min="1200" max="2560" step="40" data-k="SITE.layout.maxWidth" data-t="num" data-wout="1"></label>
+    <p class="note">기본값 1680px · 오른쪽 끝(2560)은 제한 없이 화면 전체를 써요.</p>
     <h3>배경</h3>
     <label class="check"><input type="checkbox" data-k="SITE.layout.dots" data-t="bool"> 점 격자 배경 사용</label>`;
 }

@@ -14,7 +14,9 @@ try {
 } catch (e) {}
 const S = window.SITE, CATS = window.CATEGORIES, WORKS = window.WORKS;
 // 레이아웃 설정 (관리자 페이지 → 레이아웃 탭)
-const L = Object.assign({ sections: ["work", "fields", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true }, S.layout || {});
+const L = Object.assign({ sections: ["work", "fields", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true, maxWidth: 1680 }, S.layout || {});
+// 콘텐츠 최대 폭 (2560 이상이면 제한 없음)
+document.documentElement.style.setProperty("--maxw", (+L.maxWidth >= 2560 ? 100000 : (+L.maxWidth || 1680)) + "px");
 // 이름 표기 (좁은 화면에서는 짧은 이름)
 const NAME = S.name || "JUNGMYUNGHYUN", SHORT = S.shortName || NAME;
 // 이미지 경로: assets/images/... 처럼 저장된 경로는 v2 폴더 기준으로 보정
