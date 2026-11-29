@@ -1,0 +1,101 @@
+{let b=function(){const t=JSON.stringify(i)!==JSON.stringify(g),e=s("#status");e.textContent=t?"저장 안 됨":"저장됨",e.classList.toggle("dirty",t),t?$.set(w,JSON.stringify({base:JSON.stringify(g),data:i}))||(e.textContent="저장 안 됨 · 임시보관 불가"):$.del(w),s("#brand").textContent=i.SITE.name||"Portfolio",tt()},M=function(){const t=s("#pvPage").value;return t==="home"?"index.html?preview=1":`project.html?id=${encodeURIComponent(t)}&preview=1`},S=function(t){try{I=t?0:h.contentWindow.scrollY||0}catch{I=0}h.src=M()+"&r="+Date.now()},y=function(){const t=s("#pvPage"),e=t.value||"home";t.innerHTML='<option value="home">홈</option>'+i.WORKS.map(a=>`<option value="${d(a.id)}">작업 · ${d(String(a.title).replace(/\s+/g," "))}</option>`).join(""),t.value=[...t.options].some(a=>a.value===e)?e:"home"},G=function(t){t.querySelectorAll("[data-k]").forEach(e=>{const a=e.dataset.k,n=e.dataset.t;if(n==="bool-sel")return;const l=_(a);n==="bool"?e.checked=!!l:e.value=n==="lines"?(l||[]).join(`
+`):n==="paras"?(l||[]).join(`
+
+`):l??"",e.addEventListener(e.type==="checkbox"||e.tagName==="SELECT"||e.type==="range"?"change":"input",()=>{let o=e.value;n==="bool"?o=e.checked:n==="lines"?o=o.split(`
+`).map(c=>c.trim()).filter(Boolean):n==="paras"?o=o.split(/\n\s*\n/).map(c=>c.trim()).filter(Boolean):n==="num"&&(o=Number(o)||0),W(a,o),e.dataset.re&&p(),b()}),e.type==="range"&&e.addEventListener("input",()=>{W(a,Number(e.value));const o=e.parentElement.querySelector("output");o&&(o.textContent=e.value),b()})})},H=function(){return`
+    <h3>기본 정보</h3>
+    <div class="two">${r("이름","SITE.name")}${r("짧은 이름 <em>(휴대폰 메뉴)</em>","SITE.shortName")}</div>
+    <div class="two">${r("직함","SITE.role")}${r("지역","SITE.location")}</div>
+    ${r("첫 화면 큰 제목","SITE.heroTitle",{area:1,rows:2,hint:"Enter로 줄바꿈 · 비우면 직함"})}
+    ${r("첫 화면 소개 문장","SITE.lead",{area:1,rows:4,hint:"**두 별표** 사이 글자는 검게 강조"})}
+    <h3>연락처</h3>
+    <div class="two">${r("이메일","SITE.email",{type:"email"})}${r("전화","SITE.phone")}</div>
+    ${r("인스타그램 주소","SITE.instagram",{type:"url"})}
+    ${r("비핸스 주소","SITE.behance",{type:"url"})}
+    <h3>소개 (About)</h3>
+    ${r("소개 글","SITE.about",{area:1,rows:7,t:"paras",hint:"빈 줄로 문단을 나눠요"})}
+    ${r("잘하는 분야 (Expertise)","SITE.services",{area:1,rows:5,t:"lines",hint:"한 줄에 하나씩"})}
+    <h3>경력 (Experience)</h3>
+    <div id="expList">${i.SITE.experience.map((t,e)=>`
+      <div class="item"><div class="ib" style="border:0;padding:10px">
+        <div class="two">${r("기간",`SITE.experience.${e}.year`)}${r("직함",`SITE.experience.${e}.title`)}</div>
+        <div class="row">${`<input type="text" data-k="SITE.experience.${e}.place" placeholder="회사·스튜디오" aria-label="회사">`}
+          <button class="btn icon" data-act="exp-up" data-i="${e}" aria-label="위로">↑</button>
+          <button class="btn icon" data-act="exp-down" data-i="${e}" aria-label="아래로">↓</button>
+          <button class="btn icon danger" data-act="exp-del" data-i="${e}" aria-label="삭제">✕</button></div>
+      </div></div>`).join("")}</div>
+    <button class="btn sm" data-act="exp-add">+ 경력 추가</button>
+    <h3>분류 이름과 설명</h3>
+    ${i.CATEGORIES.map((t,e)=>`<div class="two">${r(`분류 ${e+1}`,`CATEGORIES.${e}.label`)}${r("한 줄 설명",`CATEGORIES.${e}.desc`)}</div>`).join("")}
+    <p class="note">분류 설명을 비워 두면 기본 문장이 들어가요.</p>`},K=function(t){const e=String(t.focus||"50% 50%").match(/([\d.]+)%\s+([\d.]+)%/);return e?[+e[1],+e[2]]:[50,50]},B=function(){return`
+    <div class="row" style="margin-bottom:12px"><button class="btn sm" data-act="work-add">+ 새 작업 추가</button>
+      <span class="note" style="margin:0">총 ${i.WORKS.length}개 · 숨김 ${i.WORKS.filter(t=>t.hidden).length}개</span></div>
+    ${i.WORKS.map((t,e)=>{const[a,n]=K(t);return`
+      <div class="item${t.hidden?" off":""}">
+        <div class="ih">
+          <img class="th" src="${d(N(t.cover))}" alt="" style="object-position:${d(t.focus)}">
+          <div class="nm" data-act="toggle" data-i="${e}" role="button" tabindex="0"><b>${d((t.title||"제목 없음").replace(/\s+/g," "))}</b><small>${d(at(t.cat))} · ${d(t.year)}${t.hidden?" · 숨김":""}</small></div>
+          <div class="acts">
+            <button class="btn icon" data-act="up" data-i="${e}" aria-label="위로" ${e?"":"disabled"}>↑</button>
+            <button class="btn icon" data-act="down" data-i="${e}" aria-label="아래로" ${e<i.WORKS.length-1?"":"disabled"}>↓</button>
+            <button class="btn sm" data-act="hide" data-i="${e}">${t.hidden?"표시":"숨김"}</button>
+          </div>
+        </div>
+        ${E.has(t.id)?`<div class="ib">
+          ${r("제목",`WORKS.${e}.title`,{area:1,rows:2,hint:"Enter로 줄을 바꾸면 상세 페이지 제목도 그 자리에서 바뀌어요"})}
+          <div class="two">
+            <label class="f"><span>분류</span><select data-k="WORKS.${e}.cat" data-re="1">${i.CATEGORIES.map(l=>`<option value="${d(l.id)}">${d(l.label)}</option>`).join("")}</select></label>
+            ${r("연도",`WORKS.${e}.year`,{type:"number",t:"num"})}
+          </div>
+          ${r("클라이언트",`WORKS.${e}.client`,{hint:"작업 카드 오른쪽 위에 연도와 함께 표시"})}
+          <span class="note" style="display:block;margin:0 0 4px">대표 이미지 · 썸네일 보이는 위치</span>
+          <div class="cover">
+            <div class="crop"><img src="${d(N(t.cover))}" alt="" style="object-position:${d(t.focus)}"></div>
+            <div>
+              <div class="row"><button class="btn sm" data-act="cover-file" data-i="${e}">이미지 바꾸기</button></div>
+              <label class="f"><span>가로 위치 <output>${a}</output>%</span><input type="range" min="0" max="100" value="${a}" data-act-range="fx" data-i="${e}"></label>
+              <label class="f"><span>세로 위치 <output>${n}</output>%</span><input type="range" min="0" max="100" value="${n}" data-act-range="fy" data-i="${e}"></label>
+            </div>
+          </div>
+          ${r("대표 이미지 주소",`WORKS.${e}.cover`,{hint:"직접 붙여넣어도 돼요"})}
+          <span class="note" style="display:block;margin:6px 0 4px">상세 이미지 (상세 페이지에 위에서부터 차례로)</span>
+          <div class="gl">${t.images.map((l,o)=>`
+            <div class="gi"><img src="${d(N(l))}" alt=""><span>${d(l.startsWith("data:")?"새 이미지 (저장 전)":l.split("/").pop())}</span>
+              <button class="btn icon" data-act="g-up" data-i="${e}" data-j="${o}" aria-label="위로">↑</button>
+              <button class="btn icon" data-act="g-down" data-i="${e}" data-j="${o}" aria-label="아래로">↓</button>
+              <button class="btn icon danger" data-act="g-del" data-i="${e}" data-j="${o}" aria-label="삭제">✕</button></div>`).join("")||'<p class="note" style="margin:0">아직 없어요. 상세 페이지에는 대표 이미지만 보여요.</p>'}</div>
+          <div class="row"><button class="btn sm" data-act="g-file" data-i="${e}">+ 이미지 추가</button><button class="btn sm" data-act="g-url" data-i="${e}">+ 주소로 추가</button></div>
+          <div class="row" style="margin-top:14px;justify-content:space-between">
+            <button class="btn sm" data-act="view" data-i="${e}">미리보기에서 보기</button>
+            <button class="btn sm danger" data-act="work-del" data-i="${e}">작업 삭제</button>
+          </div>
+        </div>`:""}
+      </div>`}).join("")}`},Y=function(){const t=i.SITE.layout;return`
+    <h3>홈 화면 구역 순서</h3>
+    <p class="note">첫 화면(큰 제목·소개) 아래에 놓일 구역의 순서와 표시 여부예요.</p>
+    ${t.sections.map((e,a)=>`
+      <div class="item"><div class="ih">
+        <label class="check nm" style="cursor:pointer"><input type="checkbox" data-act="sec-show" data-k2="${e}" ${t.hiddenSections.includes(e)?"":"checked"}> ${Z[e]||e}</label>
+        <div class="acts"><button class="btn icon" data-act="sec-up" data-i="${a}" ${a?"":"disabled"} aria-label="위로">↑</button><button class="btn icon" data-act="sec-down" data-i="${a}" ${a<t.sections.length-1?"":"disabled"} aria-label="아래로">↓</button></div>
+      </div></div>`).join("")}
+    <h3>작업 카드</h3>
+    <label class="f"><span>배치</span><select data-k="SITE.layout.stagger" data-t="bool-sel"><option value="true">엇갈린 2열 (레퍼런스 스타일)</option><option value="false">고른 3열 그리드</option></select></label>
+    <label class="f"><span>썸네일 프레임 비율</span><select data-k="SITE.layout.frame">
+      <option value="fit">작업 원본 비율 (꽉 차게)</option><option value="portrait">세로 4:5</option><option value="square">정사각형 1:1</option><option value="landscape">가로 4:3</option></select></label>
+    <label class="f"><span>카드 최대 높이 <output>${t.maxCardHeight}</output>% <em>(화면 높이 대비, 엇갈린 2열에서)</em></span><input type="range" min="50" max="100" step="2" data-k="SITE.layout.maxCardHeight" data-t="num"></label>
+    <h3>배경</h3>
+    <label class="check"><input type="checkbox" data-k="SITE.layout.dots" data-t="bool"> 점 격자 배경 사용</label>`},z=function(){return`
+    <h3>로그인 정보</h3>
+    <p class="note">아이디 <b>${d(L.user)}</b>로 로그인돼 있어요. 저장하면 사이트에 바로 반영돼요.</p>
+    <div class="row"><button class="btn sm" id="aLogout">로그아웃</button></div>
+    <h3>비밀번호 바꾸기</h3>
+    <label class="f"><span>지금 비밀번호</span><input type="password" id="pCur" autocomplete="current-password"></label>
+    <label class="f"><span>새 비밀번호 <em>(8자 이상)</em></span><input type="password" id="pNew" autocomplete="new-password"></label>
+    <div class="row"><button class="btn sm" id="pSave">비밀번호 바꾸기</button></div>
+    <h3>백업</h3>
+    <div class="row"><button class="btn sm" id="bExport">지금 내용 파일로 내려받기</button><label class="btn sm">파일에서 불러오기<input type="file" id="bImport" accept="application/json,.json" hidden></label></div>
+    <p class="note">저장할 때마다 바로 전 내용도 서버에 한 벌 보관돼요.</p>
+    <h3>저장 기록</h3>
+    <div class="log" id="log">${d(J.join(`
+`))}</div>`},p=function(){const t=s("#pane-"+k),e=t.scrollTop;t.innerHTML=nt[k](),G(t),t.querySelectorAll('input[data-k$=".cover"]').forEach(a=>{a.value.startsWith("data:")&&(a.value="",a.placeholder="새 이미지 (저장하면 주소가 자동으로 생겨요)")}),t.querySelectorAll('[data-t="bool-sel"]').forEach(a=>{a.value=String(!!_(a.dataset.k)),a.addEventListener("change",()=>{W(a.dataset.k,a.value==="true"),b()})}),k==="save"&&V(),t.scrollTop=e},A=function(t){return new Promise(e=>{const a=s("#filePick");a.multiple=t,a.value="",a.onchange=async()=>{const n=[];for(const l of a.files)try{n.push(await ot(l))}catch{u("이미지를 읽지 못했어요: "+l.name,1)}e(n)},a.click()})},V=function(){s("#aLogout").onclick=async()=>{try{await T("/api/logout",{})}catch{}L.loggedIn=!1,O()},s("#pSave").onclick=async()=>{try{await T("/api/password",{current:s("#pCur").value,next:s("#pNew").value}),u("비밀번호를 바꿨어요."),s("#pCur").value=s("#pNew").value=""}catch(t){u(t.message,1)}},s("#bExport").onclick=()=>{const t=document.createElement("a");t.href=URL.createObjectURL(new Blob([JSON.stringify(i,null,2)],{type:"application/json"})),t.download=`portfolio-backup-${new Date().toISOString().slice(0,10)}.json`,t.click()},s("#bImport").onchange=async t=>{try{const e=JSON.parse(await t.target.files[0].text());if(!e.SITE||!e.WORKS)throw 0;i=e,i.SITE.layout=Object.assign(m(q),i.SITE.layout||{}),y(),p(),b(),u("불러왔어요. 확인 후 저장해 주세요.")}catch{u("백업 파일 형식이 아니에요.",1)}}},P=function(){if(s("#gate").hidden=!0,Q){p();return}Q=!0,y(),p(),b(),S(!0),j&&JSON.stringify(i)!==JSON.stringify(g)&&u("저장하지 않은 수정 내용을 불러왔어요.")},O=function(t){const e=s("#gate");e.hidden=!1,s("#gSetup").hidden=!t,s("#gLogin").hidden=!!t,s("#gMsg").textContent="",setTimeout(()=>(t?s("#gCode"):s("#gUser").value?s("#gPass"):s("#gUser")).focus(),50)};var changed=b,pvUrl=M,reload=S,fillPages=y,bind=G,paneText=H,focusXY=K,paneWorks=B,paneLayout=Y,paneSave=z,render=p,pickImages=A,bindSave=V,start=P,showGate=O;const s=t=>document.querySelector(t),d=t=>String(t??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),m=t=>JSON.parse(JSON.stringify(t)),$={get(t){try{return localStorage.getItem(t)}catch{return null}},set(t,e){try{return localStorage.setItem(t,e),!0}catch{return!1}},del(t){try{localStorage.removeItem(t)}catch{}}},w="pf-admin-draft",q={sections:["work","fields","about","experience"],hiddenSections:[],frame:"fit",maxCardHeight:82,stagger:!0,dots:!0},Z={work:"작업 목록 (Selected work)",fields:"분류 목록 (By field)",about:"소개 (About)",experience:"경력 (Experience)"};let g=(()=>{const t=m({SITE:window.SITE,CATEGORIES:window.CATEGORIES,WORKS:window.WORKS_ALL||window.WORKS});return t.SITE.layout=Object.assign(m(q),t.SITE.layout||{}),t.WORKS.forEach(e=>{e.images=e.images||[],e.focus=e.focus||"50% 50%",e.hidden=!!e.hidden}),t})(),i=m(g);const j=$.get(w);if(j)try{const t=JSON.parse(j);t&&t.base===JSON.stringify(g)&&(i=t.data)}catch{}window.__ADMIN={get:()=>i};const E=new Set;let k="text";const u=(t,e)=>{const a=s("#toast");a.textContent=t,a.classList.toggle("err",!!e),a.classList.add("on"),clearTimeout(a._t),a._t=setTimeout(()=>a.classList.remove("on"),e?5e3:2400)},h=s("#pv");let U,I=0;const tt=()=>{clearTimeout(U),U=setTimeout(()=>S(!1),350)};h.addEventListener("load",()=>{if(!I)return;const t=I;setTimeout(()=>{try{const e=h.contentWindow;e.__lenis?e.__lenis.scrollTo(t,{immediate:!0}):e.scrollTo(0,t)}catch{}},120)}),s("#pvPage").addEventListener("change",()=>S(!0)),s("#pvReload").addEventListener("click",()=>S(!1)),s("#pvDev").addEventListener("click",t=>{const e=t.target.closest("button");e&&([...s("#pvDev").children].forEach(a=>a.classList.toggle("on",a===e)),h.style.width=e.dataset.w?e.dataset.w+"px":"100%",h.style.flex=e.dataset.w?"none":"")}),document.querySelectorAll("[data-pv]").forEach(t=>t.addEventListener("click",()=>s("#app").classList.toggle("show-pv",t.dataset.pv==="1")));const et=t=>{y(),s("#pvPage").value=t,S(!0),innerWidth<=900&&s("#app").classList.add("show-pv")},_=t=>t.split(".").reduce((e,a)=>e==null?e:e[a],i),W=(t,e)=>{const a=t.split("."),n=a.pop(),l=a.reduce((o,c)=>o[c],i);l[n]=e},r=(t,e,a={})=>`<label class="f"><span>${t}${a.hint?` <em>${a.hint}</em>`:""}</span>${a.area?`<textarea data-k="${e}"${a.t?` data-t="${a.t}"`:""} rows="${a.rows||4}"></textarea>`:`<input type="${a.type||"text"}" data-k="${e}"${a.t?` data-t="${a.t}"`:""}${a.re?' data-re="1"':""}>`}</label>`,N=t=>t?/^(https?:|data:|blob:|\/)/.test(t)?t:"../"+t:"",at=t=>(i.CATEGORIES.find(e=>e.id===t)||{}).label||t;let L={user:"",loggedIn:!1};const nt={text:H,works:B,layout:Y,save:z};document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{k=t.dataset.tab,document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e===t)),document.querySelectorAll(".pane").forEach(e=>e.classList.toggle("on",e.id==="pane-"+k)),p()}));const f=(t,e,a)=>{const n=e+a;n<0||n>=t.length||([t[e],t[n]]=[t[n],t[e]])},lt=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"work",st=t=>{let e=t,a=2;for(;i.WORKS.some(n=>n.id===e);)e=`${t}-${a++}`;return e};let x=null;document.addEventListener("click",async t=>{const e=t.target.closest("[data-act]");if(!e||e.dataset.actRange)return;const a=e.dataset.act,n=+e.dataset.i,l=+e.dataset.j,o=i.WORKS[n];switch(a){case"toggle":E.has(o.id)?E.delete(o.id):E.add(o.id),p();return;case"up":f(i.WORKS,n,-1);break;case"down":f(i.WORKS,n,1);break;case"hide":o.hidden=!o.hidden;break;case"view":et(o.id);return;case"work-add":{const c=st("new-work");i.WORKS.unshift({id:c,title:"새 작업",cat:i.CATEGORIES[0].id,year:new Date().getFullYear(),client:"",desc:"",cover:"",images:[],focus:"50% 50%",hidden:!0}),E.add(c),u("맨 위에 새 작업을 만들었어요. 다 채우면 '표시'를 눌러 주세요.");break}case"work-del":if(x!==o.id){x=o.id,e.textContent="한 번 더 누르면 삭제",setTimeout(()=>{x===o.id&&(x=null,p())},3e3);return}i.WORKS.splice(n,1),x=null,u("작업을 지웠어요. 저장 전이면 '되돌리기'로 되살릴 수 있어요.");break;case"cover-file":{const[c]=await A(!1);c&&(o.cover=c);break}case"g-file":{const c=await A(!0);o.images.push(...c);break}case"g-url":{const c=(window.prompt?prompt("이미지 주소를 붙여넣어 주세요"):"")||"";c.trim()&&o.images.push(c.trim());break}case"g-up":f(o.images,l,-1);break;case"g-down":f(o.images,l,1);break;case"g-del":o.images.splice(l,1);break;case"exp-add":i.SITE.experience.push({year:"",title:"",place:""});break;case"exp-del":i.SITE.experience.splice(n,1);break;case"exp-up":f(i.SITE.experience,n,-1);break;case"exp-down":f(i.SITE.experience,n,1);break;case"sec-up":f(i.SITE.layout.sections,n,-1);break;case"sec-down":f(i.SITE.layout.sections,n,1);break;case"sec-show":{const c=e.dataset.k2,v=new Set(i.SITE.layout.hiddenSections);e.checked?v.delete(c):v.add(c),i.SITE.layout.hiddenSections=[...v];break}default:return}y(),p(),b()}),document.addEventListener("keydown",t=>{const e=t.target.closest('[data-act="toggle"]');e&&(t.key==="Enter"||t.key===" ")&&(t.preventDefault(),e.click())}),document.addEventListener("input",t=>{const e=t.target.closest("[data-act-range]");if(!e)return;const a=i.WORKS[+e.dataset.i];let[n,l]=K(a);e.dataset.actRange==="fx"?n=+e.value:l=+e.value,a.focus=`${n}% ${l}%`,e.parentElement.querySelector("output").textContent=e.value,e.closest(".item").querySelectorAll(".crop img, .th").forEach(c=>c.style.objectPosition=a.focus),b()});async function ot(t){const e=URL.createObjectURL(t);try{const a=await new Promise((c,v)=>{const C=new Image;C.onload=()=>c(C),C.onerror=v,C.src=e}),n=Math.min(1,2400/Math.max(a.naturalWidth,a.naturalHeight)),l=document.createElement("canvas");l.width=Math.round(a.naturalWidth*n),l.height=Math.round(a.naturalHeight*n),l.getContext("2d").drawImage(a,0,0,l.width,l.height);let o=l.toDataURL("image/webp",.86);return o.startsWith("data:image/webp")||(o=l.toDataURL("image/jpeg",.88)),o}finally{URL.revokeObjectURL(e)}}async function F(t,e={}){const a=await fetch(t,Object.assign({credentials:"same-origin"},e,{headers:Object.assign({"x-admin":"1"},e.headers||{})}));let n={};try{n=await a.json()}catch{}if(a.status===401&&t!=="/api/login"&&t!=="/api/setup"&&t!=="/api/password"&&O(),!a.ok)throw Object.assign(new Error(n.error||`서버 오류 (${a.status})`),{status:a.status});return n}const T=(t,e)=>F(t,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(e)}),J=[],D=t=>{J.push(t);const e=s("#log");e&&(e.textContent=J.join(`
+`))};let R=!1;s("#save").addEventListener("click",async()=>{if(R)return;if(JSON.stringify(i)===JSON.stringify(g)){u("바뀐 내용이 없어요.");return}const t=i.WORKS.map(n=>n.id);if(new Set(t).size!==t.length){u("같은 ID를 가진 작업이 있어요.",1);return}R=!0;const e=s("#save");e.disabled=!0,e.textContent="저장 중…";const a=m(i);try{let n=0;const l=async o=>{if(!String(o).startsWith("data:"))return o;e.textContent=`이미지 올리는 중 (${++n})…`;const c=await(await fetch(o)).blob(),v=await F("/api/upload",{method:"POST",headers:{"content-type":c.type},body:c});return D("이미지 저장: "+v.path),v.path};for(const o of a.WORKS){o.cover=await l(o.cover);for(let c=0;c<o.images.length;c++)o.images[c]=await l(o.images[c])}e.textContent="내용 저장 중…",await T("/api/save",a),g=m(a),i=m(a),$.del(w),D("저장 완료 · "+new Date().toLocaleString("ko-KR")),u("저장했어요. 사이트에 바로 반영됐어요."),p(),b()}catch(n){D("실패: "+n.message),u(n.message,1)}finally{R=!1,e.disabled=!1,e.textContent="저장하기"}}),s("#revert").addEventListener("click",()=>{if(JSON.stringify(i)===JSON.stringify(g)){u("되돌릴 변경이 없어요.");return}const t=s("#revert");if(!t.dataset.armed){t.dataset.armed="1",t.textContent="정말 되돌리기",setTimeout(()=>{delete t.dataset.armed,t.textContent="되돌리기"},3e3);return}delete t.dataset.armed,t.textContent="되돌리기",i=m(g),$.del(w),y(),p(),b(),u("마지막 저장 상태로 되돌렸어요.")}),addEventListener("beforeunload",t=>{JSON.stringify(i)!==JSON.stringify(g)&&R&&(t.preventDefault(),t.returnValue="")});let Q=!1;async function X(t){t.preventDefault();const e=!s("#gSetup").hidden,a=t.submitter||t.target.querySelector("button");a.disabled=!0,s("#gMsg").textContent="";try{L={user:(e?await T("/api/setup",{code:s("#gCode").value,password:s("#gNew").value}):await T("/api/login",{user:s("#gUser").value,password:s("#gPass").value})).user,loggedIn:!0},s("#gPass").value=s("#gNew").value="",P()}catch(n){s("#gMsg").textContent=n.message}finally{a.disabled=!1}}s("#gLogin").addEventListener("submit",X),s("#gSetup").addEventListener("submit",X),(async()=>{try{const t=await(await fetch("/api/me",{credentials:"same-origin"})).json();L={user:t.user,loggedIn:t.loggedIn},s("#gUser").value=t.user||"",s("#gSetupUser").textContent=t.user||"",t.loggedIn?P():O(t.setup)}catch{O(!1),s("#gMsg").textContent="서버에 연결하지 못했어요. 잠시 뒤 새로고침해 주세요."}})()}
