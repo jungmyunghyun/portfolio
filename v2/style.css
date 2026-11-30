@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{word-break:keep-all;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -68,7 +68,7 @@ main,.ftr{position:relative;z-index:1}
 .w:nth-child(4n+3){grid-column:2/7}
 .w:nth-child(4n+4){grid-column:8/13}
 .w__top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
-.w__t{font-size:clamp(22px,2.2vw,32px);font-weight:500;letter-spacing:-.03em;line-height:1.05}
+.w__t{font-size:clamp(22px,2.2vw,32px);font-weight:500;letter-spacing:-.03em;line-height:1.05;word-break:keep-all}
 .w__d{font-size:12px;color:var(--mute);text-align:right;max-width:15em;line-height:1.35}
 /* 썸네일: 프레임이 이미지 비율을 따라가서 꽉 참 (비율은 app.js 에서 설정) */
 .w__frame{position:relative;aspect-ratio:4/5;background:var(--frame);border-radius:6px;overflow:hidden}
