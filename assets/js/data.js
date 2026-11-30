@@ -49,12 +49,7 @@ window.SITE = {
     { "group": "AI", "tools": ["Midjourney", "Firefly", "ChatGPT"] }
   ],
   "layout": {
-    "sections": [
-      "work",
-      "skills",
-      "about",
-      "experience"
-    ],
+    "sections": ["work", "about", "experience", "skills"],
     "hiddenSections": [],
     "frame": "fit",
     "maxCardHeight": 82,
