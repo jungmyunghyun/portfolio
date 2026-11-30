@@ -1,94 +1,94 @@
-{let q=function(e){if(!T)return;const t=e==="all"?p:L(e);T.innerHTML=t.length?t.map(a=>`
-    <a class="w rv" href="project.html?id=${encodeURIComponent(a.id)}">
-      <div class="w__top"><span class="w__t">${s(a.title)}</span><span class="w__d">${a.client?s(a.client)+" · ":""}${s(a.year)}</span></div>
-      <div class="w__frame"${M[l.frame]?` style="aspect-ratio:${M[l.frame]}"`:""}><img src="${s(ee(a.cover))}" alt="${s(a.title)}" loading="lazy" decoding="async" style="object-position:${s(a.focus||"50% 50%")}"></div>
-      <div class="w__bot"><span>${s(j(a.cat))}</span><span>View <span class="arrow">↗</span></span></div>
-    </a>`).join(""):'<p class="empty">아직 등록된 작업이 없어요.</p>',T.querySelectorAll(".w__frame img").forEach(a=>{const n=()=>{if(!a.naturalWidth)return;const o=M[l.frame],c=o?(([w,g])=>w/g)(o.split("/").map(Number)):Math.min(1.6,Math.max(.7,a.naturalWidth/a.naturalHeight));o||(a.parentElement.style.aspectRatio=c),l.stagger&&(a.closest(".w").style.maxWidth=`calc(${+l.maxCardHeight||82}svh * ${c.toFixed(3)})`),window.__lenis&&window.__lenis.resize()};a.complete?n():a.addEventListener("load",n,{once:!0})}),I(T.querySelectorAll(".rv")),window.__lenis&&window.__lenis.resize()},I=function(e){if(f||!("IntersectionObserver"in window)){e.forEach(t=>t.classList.add("in"));return}A||(A=new IntersectionObserver(t=>t.forEach(a=>{if(!a.isIntersecting)return;const n=a.target,o=[...n.parentElement.children].filter(c=>c.classList.contains("rv")&&!c.classList.contains("in"));n.style.transitionDelay=Math.min(o.indexOf(n),3)*80+"ms",n.classList.add("in"),A.unobserve(n)}),{rootMargin:"0px 0px -8% 0px"})),e.forEach(t=>A.observe(t))},v=function(){document.querySelectorAll("[data-fit]").forEach(e=>{const t=e.parentElement,a=getComputedStyle(t),n=t.clientWidth-parseFloat(a.paddingLeft)-parseFloat(a.paddingRight);e.style.fontSize="100px",e.style.fontSize=Math.max(32,100*n/e.scrollWidth)+"px"})},y=function(){document.querySelectorAll(".p-title").forEach(e=>{e.style.fontSize="";let t=parseFloat(getComputedStyle(e).fontSize);const a=()=>Math.max(...[...e.querySelectorAll(".wd")].map(n=>n.scrollWidth));for(;t>20&&a()>e.clientWidth;)t-=2,e.style.fontSize=t+"px"})},W=function(e){P=0;const t=innerWidth,a=innerHeight,n=K(e);h.clearRect(0,0,t,a),h.beginPath();for(let o=0;o<=t+m;o+=m)for(let c=-(scrollY%m);c<=a+m;c+=m){let w=o,g=c;if(b){const E=o-b.x,S=c-b.y,d=Math.hypot(E,S);if(d>0&&d<R){const x=Y(1-d/R)*ie;w+=E/d*x,g+=S/d*x}}if(n>0){const E=o-r.x,S=c-r.y,d=Math.hypot(E,S);if(d>0&&d<G){const x=Y(1-d/G)*oe*n;w-=E/d*x,g-=S/d*x}}h.moveTo(w+1,g),h.arc(w,g,1,0,6.283)}h.fill(),e-r.t0<r.ms&&(P=requestAnimationFrame(W))},O=function(){const e=devicePixelRatio||1;k.width=Math.round(innerWidth*e),k.height=Math.round(innerHeight*e),h.setTransform(e,0,0,e,0,0),h.fillStyle="rgba(50,50,50,.35)",_()};var drawBoard=q,observe=I,fitAll=v,fitTitles=y,paint=W,size=O;let H=!1;try{if(window.parent!==window&&/(^|[?&])preview/.test(location.search)&&window.parent.__ADMIN){const e=window.parent.__ADMIN.get();window.SITE=e.SITE,window.CATEGORIES=e.CATEGORIES,window.WORKS=e.WORKS.filter(t=>!t.hidden),H=!0}}catch{}const i=window.SITE,$=window.CATEGORIES,p=window.WORKS,l=Object.assign({sections:["work","fields","about","experience"],hiddenSections:[],frame:"fit",maxCardHeight:82,stagger:!0,dots:!0,maxWidth:1680},i.layout||{});document.documentElement.style.setProperty("--maxw",(+l.maxWidth>=2560?1e5:+l.maxWidth||1680)+"px");const u=i.name||"JUNGMYUNGHYUN",B=i.shortName||u,C=e=>e?/^(https?:|data:|blob:|\/)/.test(e)?e:"../"+e:"",X=document.documentElement,f=matchMedia("(prefers-reduced-motion: reduce)").matches,J=matchMedia("(hover: hover) and (pointer: fine)").matches;f&&X.classList.add("reduce");const Q=document.body.dataset.page||"home",Z=new URLSearchParams(location.search),s=e=>String(e).replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),j=e=>($.find(t=>t.id===e)||{}).label||e,ee=e=>C(e).replace("/2048/","/1024/"),L=e=>p.filter(t=>t.cat===e),te={symposium:"Event Graphics",keyvisual:"Campaign Visual",editorial:"Editorial Design",package:"Package Design"},D={symposium:"학술 심포지엄 아이덴티티와 행사 그래픽",keyvisual:"제약 브랜드 캠페인 키비주얼",editorial:"보고서·브로슈어 편집 디자인",package:"제품 패키지와 브랜드 적용"},le=e=>e.desc||D[e.cat]||"",ae=e=>e.desc||D[e.id]||"",se=e=>s(e).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");document.body.insertAdjacentHTML("afterbegin",`
+{let M=function(e){if(!x)return;const t=e==="all"?p:O(e);x.innerHTML=t.length?t.map(s=>`
+    <a class="w rv" href="project.html?id=${encodeURIComponent(s.id)}">
+      <div class="w__top"><span class="w__t">${a(s.title)}</span><span class="w__d">${s.client?a(s.client)+" · ":""}${a(s.year)}</span></div>
+      <div class="w__frame"${j[o.frame]?` style="aspect-ratio:${j[o.frame]}"`:""}><img src="${a(te(s.cover))}" alt="${a(s.title)}" loading="lazy" decoding="async" style="object-position:${a(s.focus||"50% 50%")}"></div>
+      <div class="w__bot"><span>${a(C(s.cat))}</span><span>View <span class="arrow">↗</span></span></div>
+    </a>`).join(""):'<p class="empty">아직 등록된 작업이 없어요.</p>',x.querySelectorAll(".w__frame img").forEach(s=>{const n=()=>{if(!s.naturalWidth)return;const r=j[o.frame],c=r?(([g,w])=>g/w)(r.split("/").map(Number)):Math.min(1.6,Math.max(.7,s.naturalWidth/s.naturalHeight));r||(s.parentElement.style.aspectRatio=c),o.stagger&&(s.closest(".w").style.maxWidth=`calc(${+o.maxCardHeight||82}svh * ${c.toFixed(3)})`),window.__lenis&&window.__lenis.resize()};s.complete?n():s.addEventListener("load",n,{once:!0})}),I(x.querySelectorAll(".rv")),window.__lenis&&window.__lenis.resize()},I=function(e){if(f||!("IntersectionObserver"in window)){e.forEach(t=>t.classList.add("in"));return}L||(L=new IntersectionObserver(t=>t.forEach(s=>{if(!s.isIntersecting)return;const n=s.target,r=[...n.parentElement.children].filter(c=>c.classList.contains("rv")&&!c.classList.contains("in"));n.style.transitionDelay=Math.min(r.indexOf(n),3)*80+"ms",n.classList.add("in"),L.unobserve(n)}),{rootMargin:"0px 0px -8% 0px"})),e.forEach(t=>L.observe(t))},v=function(){document.querySelectorAll("[data-fit]").forEach(e=>{const t=e.parentElement,s=getComputedStyle(t),n=t.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);e.style.fontSize="100px",e.style.fontSize=Math.max(32,100*n/e.scrollWidth)+"px"})},y=function(){document.querySelectorAll(".p-title").forEach(e=>{e.style.fontSize="";let t=parseFloat(getComputedStyle(e).fontSize);const s=()=>Math.max(...[...e.querySelectorAll(".wd")].map(n=>n.scrollWidth));for(;t>20&&s()>e.clientWidth;)t-=2,e.style.fontSize=t+"px"})},R=function(e){P=0;const t=innerWidth,s=innerHeight,n=Y(e);u.clearRect(0,0,t,s),u.beginPath();for(let r=0;r<=t+m;r+=m)for(let c=-(scrollY%m);c<=s+m;c+=m){let g=r,w=c;if($){const _=r-$.x,S=c-$.y,d=Math.hypot(_,S);if(d>0&&d<q){const E=K(1-d/q)*ie;g+=_/d*E,w+=S/d*E}}if(n>0){const _=r-l.x,S=c-l.y,d=Math.hypot(_,S);if(d>0&&d<G){const E=K(1-d/G)*oe*n;g-=_/d*E,w-=S/d*E}}u.moveTo(g+1,w),u.arc(g,w,1,0,6.283)}u.fill(),e-l.t0<l.ms&&(P=requestAnimationFrame(R))},W=function(){const e=devicePixelRatio||1;A.width=Math.round(innerWidth*e),A.height=Math.round(innerHeight*e),u.setTransform(e,0,0,e,0,0),u.fillStyle="rgba(50,50,50,.35)",b()};var drawBoard=M,observe=I,fitAll=v,fitTitles=y,paint=R,size=W;let D=!1;try{if(window.parent!==window&&/(^|[?&])preview/.test(location.search)&&window.parent.__ADMIN){const e=window.parent.__ADMIN.get();window.SITE=e.SITE,window.CATEGORIES=e.CATEGORIES,window.WORKS=e.WORKS.filter(t=>!t.hidden),D=!0}}catch{}const i=window.SITE,k=window.CATEGORIES,p=window.WORKS,o=Object.assign({sections:["work","skills","about","experience"],hiddenSections:[],frame:"fit",maxCardHeight:82,stagger:!0,dots:!0,maxWidth:1680},i.layout||{});o.sections=o.sections.map(e=>e==="fields"?"skills":e),o.hiddenSections=(o.hiddenSections||[]).map(e=>e==="fields"?"skills":e);const V=Array.isArray(i.skills)?i.skills:[{group:"2D",tools:["Photoshop","Illustrator","InDesign","Figma"]},{group:"3D",tools:["Blender","Cinema 4D"]},{group:"AI",tools:["Midjourney","Firefly","ChatGPT"]}];document.documentElement.style.setProperty("--maxw",(+o.maxWidth>=2560?1e5:+o.maxWidth||1680)+"px");const h=i.name||"JUNGMYUNGHYUN",X=i.shortName||h,T=e=>e?/^(https?:|data:|blob:|\/)/.test(e)?e:"../"+e:"",J=document.documentElement,f=matchMedia("(prefers-reduced-motion: reduce)").matches,Q=matchMedia("(hover: hover) and (pointer: fine)").matches;f&&J.classList.add("reduce");const Z=document.body.dataset.page||"home",ee=new URLSearchParams(location.search),a=e=>String(e).replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),C=e=>(k.find(t=>t.id===e)||{}).label||e,te=e=>T(e).replace("/2048/","/1024/"),O=e=>p.filter(t=>t.cat===e),se={symposium:"Event Graphics",keyvisual:"Campaign Visual",editorial:"Editorial Design",package:"Package Design"},H={symposium:"학술 심포지엄 아이덴티티와 행사 그래픽",keyvisual:"제약 브랜드 캠페인 키비주얼",editorial:"보고서·브로슈어 편집 디자인",package:"제품 패키지와 브랜드 적용"},le=e=>e.desc||H[e.cat]||"",ce=e=>e.desc||H[e.id]||"",ae=e=>a(e).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");document.body.insertAdjacentHTML("afterbegin",`
   <canvas class="dots" aria-hidden="true"></canvas>
   <header class="hdr">
     <nav class="pills" aria-label="주요 메뉴">
-      <a class="pill" href="index.html"><span class="nm-l">${s(u)}</span><span class="nm-s">${s(B)}</span></a>
+      <a class="pill" href="index.html"><span class="nm-l">${a(h)}</span><span class="nm-s">${a(X)}</span></a>
       <a class="pill" href="index.html#work">Work</a>
       <a class="pill" href="index.html#about">About</a>
       <a class="pill" href="#contact">Contact</a>
     </nav>
-    <a class="pill pill--mail" href="mailto:${s(i.email)}"><span class="dot"></span>Open to work</a>
+    <a class="pill pill--mail" href="mailto:${a(i.email)}"><span class="dot"></span>Open to work</a>
   </header>`);const ne=`
   <footer class="ftr" id="contact">
     <div class="ftr__row">
       <div class="ftr__links">
-        <a href="${s(i.instagram)}" target="_blank" rel="noopener">Instagram</a>
-        <a href="${s(i.behance)}" target="_blank" rel="noopener">Behance</a>
-        <span class="mute" style="color:var(--mute)">${s(i.phone)}</span>
+        <a href="${a(i.instagram)}" target="_blank" rel="noopener">Instagram</a>
+        <a href="${a(i.behance)}" target="_blank" rel="noopener">Behance</a>
+        <span class="mute" style="color:var(--mute)">${a(i.phone)}</span>
       </div>
-      <a class="ftr__mail" href="mailto:${s(i.email)}">${s(i.email)}</a>
+      <a class="ftr__mail" href="mailto:${a(i.email)}">${a(i.email)}</a>
     </div>
-    <span class="fit rv" data-fit>${s(u)}</span>
-  </footer>`,z=document.getElementById("app"),N={home(){const e={work:()=>`
+    <span class="fit rv" data-fit>${a(h)}</span>
+  </footer>`,z=document.getElementById("app"),F={home(){const e={work:()=>`
       <section class="sec" id="work">
         <div class="sh rv"><h2><b>Selected<br>work</b></h2><span>${p.length} Projects</span></div>
         <div class="filters rv" role="tablist" aria-label="카테고리">
           <button class="pill is-on" data-f="all" role="tab">All<sup>${p.length}</sup></button>
-          ${$.map(t=>`<button class="pill" data-f="${s(t.id)}" role="tab">${s(t.label)}<sup>${L(t.id).length}</sup></button>`).join("")}
+          ${k.map(t=>`<button class="pill" data-f="${a(t.id)}" role="tab">${a(t.label)}<sup>${O(t.id).length}</sup></button>`).join("")}
         </div>
-        <div class="board${l.stagger?"":" board--grid"}" id="board"></div>
-      </section>`,fields:()=>`
-      <section class="sec" id="fields">
-        <div class="sh rv"><h2><b>Things I design<br>by field</b></h2><span>${$.length} Categories</span></div>
-        <ul class="rows">${$.map((t,a)=>`
-          <li><a class="row rv" href="#work" data-jump="${s(t.id)}">
-            <span class="row__n">${String(a+1).padStart(2,"0")}</span>
-            <span class="row__t">${s(t.label)}</span>
-            <span class="row__d">${s(ae(t))} · ${L(t.id).length} work${L(t.id).length>1?"s":""}</span>
-            <span class="row__v">View <i>→</i></span>
-          </a></li>`).join("")}
+        <div class="board${o.stagger?"":" board--grid"}" id="board"></div>
+      </section>`,skills:()=>`
+      <section class="sec" id="skills">
+        <div class="sh rv"><h2><b>Skills</b></h2><span>Tools I use</span></div>
+        <ul class="rows">${V.map((t,s)=>`
+          <li><div class="row row--skill rv">
+            <span class="row__n">${String(s+1).padStart(2,"0")}</span>
+            <span class="row__t">${a(t.group)}</span>
+            <span class="row__d">${(t.tools||[]).map(a).join(" · ")}</span>
+            <span class="row__v">${(t.tools||[]).length} tool${(t.tools||[]).length===1?"":"s"}</span>
+          </div></li>`).join("")}
         </ul>
       </section>`,about:()=>`
       <section class="sec" id="about">
-        <div class="sh rv"><h2><b>About</b></h2><span>${s(i.role)}, ${s(i.location)}</span></div>
+        <div class="sh rv"><h2><b>About</b></h2><span>${a(i.role)}, ${a(i.location)}</span></div>
         <div class="about">
-          <div class="lbl rv">${s(u)}</div>
-          <div class="rv">${i.about.map(t=>`<p>${s(t)}</p>`).join("")}</div>
+          <div class="lbl rv">${a(h)}</div>
+          <div class="rv">${i.about.map(t=>`<p>${a(t)}</p>`).join("")}</div>
         </div>
       </section>`,experience:()=>`
       <section class="sec" id="experience">
         <div class="sh rv"><h2><b>Experience</b></h2><span>Career</span></div>
-        <ul class="rows">${i.experience.map((t,a)=>`
+        <ul class="rows">${i.experience.map((t,s)=>`
           <li><div class="row rv">
-            <span class="row__n">${String(a+1).padStart(2,"0")}</span>
-            <span class="row__t">${s(t.title)}</span>
-            <span class="row__d">${s(t.place)}</span>
-            <span class="row__v">${s(t.year)}</span>
+            <span class="row__n">${String(s+1).padStart(2,"0")}</span>
+            <span class="row__t">${a(t.title)}</span>
+            <span class="row__d">${a(t.place)}</span>
+            <span class="row__v">${a(t.year)}</span>
           </div></li>`).join("")}
         </ul>
       </section>`};return`
       <section class="hero">
-        <h1 class="fit" data-fit data-chars>${s(i.heroTitle||i.role)}</h1>
+        <h1 class="fit" data-fit data-chars>${a(i.heroTitle||i.role)}</h1>
         <div class="hero__row">
-          <button class="copy" type="button" data-copy="${s(i.email)}">${s(i.email)} <span class="ok">· Copied</span></button>
-          <div class="tagline">${s(u)} · Portfolio ©${new Date().getFullYear()}<br>${$.map(t=>s(t.label)).join(" · ")}</div>
+          <button class="copy" type="button" data-copy="${a(i.email)}">${a(i.email)} <span class="ok">· Copied</span></button>
+          <div class="tagline">${a(h)} · Portfolio ©${new Date().getFullYear()}<br>${k.map(t=>a(t.label)).join(" · ")}</div>
         </div>
         <div class="intro">
-          <p class="lead rv">${se(i.lead||i.intro||"")}</p>
-          <div class="expert rv"><h3>Expertise</h3><ul>${i.services.map(t=>`<li>${s(t)}</li>`).join("")}</ul></div>
+          <p class="lead rv">${ae(i.lead||i.intro||"")}</p>
+          <div class="expert rv"><h3>Expertise</h3><ul>${i.services.map(t=>`<li>${a(t)}</li>`).join("")}</ul></div>
         </div>
       </section>
-      ${l.sections.filter(t=>e[t]&&!l.hiddenSections.includes(t)).map(t=>e[t]()).join("")}`},project(){if(!p.length)return'<section class="p-top"><p>작업이 없어요.</p></section>';const e=Math.max(0,p.findIndex(n=>n.id===Z.get("id"))),t=p[e],a=p[(e+1)%p.length];return document.title=`${String(t.title).replace(/\s+/g," ")} — ${u}`,`
+      ${o.sections.filter(t=>e[t]&&!o.hiddenSections.includes(t)).map(t=>e[t]()).join("")}`},project(){if(!p.length)return'<section class="p-top"><p>작업이 없어요.</p></section>';const e=Math.max(0,p.findIndex(n=>n.id===ee.get("id"))),t=p[e],s=p[(e+1)%p.length];return document.title=`${String(t.title).replace(/\s+/g," ")} — ${h}`,`
       <section class="p-top">
         <div>
-          <a class="pill" href="index.html#work"><span class="arrow" style="transform:none">←</span> ${s(j(t.cat))}</a>
-          <h1 class="p-title" data-chars>${s(t.title)}</h1>
+          <a class="pill" href="index.html#work"><span class="arrow" style="transform:none">←</span> ${a(C(t.cat))}</a>
+          <h1 class="p-title" data-chars>${a(t.title)}</h1>
           <dl class="p-meta rv">
-            <div><dt>Category</dt><dd>${s(j(t.cat))}</dd></div>
+            <div><dt>Category</dt><dd>${a(C(t.cat))}</dd></div>
             <div><dt>Year</dt><dd>${t.year}</dd></div>
-            <div><dt>Scope</dt><dd>${s(te[t.cat]||"Design")}</dd></div>
+            <div><dt>Scope</dt><dd>${a(se[t.cat]||"Design")}</dd></div>
             <div><dt>Role</dt><dd>Graphic Design</dd></div>
           </dl>
         </div>
-        <div class="p-cover rv"><img src="${s(C(t.cover))}" alt="${s(t.title)} 대표 이미지"></div>
+        <div class="p-cover rv"><img src="${a(T(t.cover))}" alt="${a(t.title)} 대표 이미지"></div>
       </section>
-      <div class="gallery">${(t.images||[]).map((n,o)=>`<img class="rv" src="${s(C(n))}" alt="${s(t.title)} 상세 이미지 ${o+1}" loading="lazy" decoding="async">`).join("")}</div>
-      <a class="next" href="project.html?id=${encodeURIComponent(a.id)}">
-        <div><div class="lbl">Next project</div><div class="big">${s(a.title)}</div></div>
+      <div class="gallery">${(t.images||[]).map((n,r)=>`<img class="rv" src="${a(T(n))}" alt="${a(t.title)} 상세 이미지 ${r+1}" loading="lazy" decoding="async">`).join("")}</div>
+      <a class="next" href="project.html?id=${encodeURIComponent(s.id)}">
+        <div><div class="lbl">Next project</div><div class="big">${a(s.title)}</div></div>
         <span class="big arrow">↗</span>
-      </a>`}};z.innerHTML=(N[Q]||N.home)(),z.insertAdjacentHTML("afterend",ne);const T=document.getElementById("board"),M={portrait:"4/5",square:"1/1",landscape:"4/3"};document.querySelectorAll("[data-jump]").forEach(e=>e.addEventListener("click",()=>{const t=document.querySelector(`[data-f="${e.dataset.jump}"]`);t&&!t.classList.contains("is-on")&&t.click()})),document.querySelectorAll("[data-f]").forEach(e=>e.addEventListener("click",()=>{e.classList.contains("is-on")||(document.querySelectorAll("[data-f]").forEach(t=>t.classList.toggle("is-on",t===e)),q(e.dataset.f))}));let A;const U=document.createElement("style");if(U.textContent=".rv{transition:opacity .9s var(--ease),transform 1.1s var(--ease)}.rv.in{opacity:1;transform:none}",document.head.appendChild(U),q("all"),I(document.querySelectorAll(".rv")),document.querySelectorAll("[data-chars]").forEach(e=>{e.innerHTML=e.textContent.trim().split(/\n/).map(t=>t.trim().split(/\s+/).filter(Boolean).map(a=>`<span class="wd">${[...a].map(n=>`<span class="ch"><span>${s(n)}</span></span>`).join("")}</span>`).join(" ")).join("<br>")}),y(),(document.fonts?document.fonts.ready:Promise.resolve()).then(y),addEventListener("resize",()=>{clearTimeout(y._t),y._t=setTimeout(y,120)}),v(),(document.fonts?document.fonts.ready:Promise.resolve()).then(v),addEventListener("resize",()=>{clearTimeout(v._t),v._t=setTimeout(v,100)}),!f&&window.gsap&&gsap.from("[data-chars] .ch>span",{yPercent:110,duration:1.1,stagger:.025,ease:"expo.out",delay:.1}),!f&&window.Lenis){const e=new Lenis({lerp:.1});window.__lenis=e;const t=a=>{e.raf(a),requestAnimationFrame(t)};requestAnimationFrame(t)}const F=(e,t)=>{const a=e&&e.length>1&&document.querySelector(e);return a?(window.__lenis?window.__lenis.scrollTo(a,{offset:-70,immediate:!!t}):a.scrollIntoView(),!0):!1};document.addEventListener("click",e=>{const t=e.target.closest("a");if(!t)return;const a=new URL(t.href,location.href),n=o=>o.replace(/index\.html$/,"");if(n(a.pathname)===n(location.pathname)&&a.hash){F(a.hash)&&(e.preventDefault(),history.replaceState(null,"",a.hash));return}if(!(t.target==="_blank"||a.origin!==location.origin||e.metaKey||e.ctrlKey)){if(H){e.preventDefault(),a.searchParams.set("preview","1"),location.href=a.href;return}f||(e.preventDefault(),document.body.style.transition="opacity .25s",document.body.style.opacity="0",setTimeout(()=>{location.href=a.href},230))}}),addEventListener("pageshow",()=>{document.body.style.opacity="1"}),location.hash&&setTimeout(()=>F(location.hash,!0),60),document.querySelectorAll("[data-copy]").forEach(e=>e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.copy)}catch{const a=document.createElement("textarea");a.value=e.dataset.copy,document.body.appendChild(a),a.select();try{document.execCommand("copy")}catch{}a.remove()}e.classList.add("is-done"),clearTimeout(e._t),e._t=setTimeout(()=>e.classList.remove("is-done"),1800)}));const k=document.querySelector(".dots"),h=k.getContext("2d"),m=50,R=m*6,ie=m*.25,G=R*1.25,oe=m*.32,Y=e=>e*e*(3-2*e),re=(e,t)=>1-Math.pow(1-e,t);let b=null,r={x:0,y:0,from:0,to:0,t0:0,ms:1,p:2},P=0;const K=e=>r.from+(r.to-r.from)*re(Math.min(1,(e-r.t0)/r.ms),r.p),_=()=>{P||=requestAnimationFrame(W)},V=(e,t,a)=>{r=Object.assign(r,{from:K(performance.now()),to:e,t0:performance.now(),ms:t,p:a}),_()};l.dots||(k.style.display="none"),O(),addEventListener("resize",O),addEventListener("scroll",_,{passive:!0}),J&&!f&&(addEventListener("pointermove",e=>{e.pointerType==="mouse"&&(b={x:e.clientX,y:e.clientY},_())},{passive:!0}),addEventListener("pointerdown",e=>{e.pointerType==="mouse"&&(r.x=e.clientX,r.y=e.clientY,V(1,250,2))},{passive:!0}),addEventListener("pointerup",()=>V(0,600,3)),document.documentElement.addEventListener("pointerleave",()=>{b=null,_()}))}
+      </a>`}};z.innerHTML=(F[Z]||F.home)(),z.insertAdjacentHTML("afterend",ne);const x=document.getElementById("board"),j={portrait:"4/5",square:"1/1",landscape:"4/3"};document.querySelectorAll("[data-jump]").forEach(e=>e.addEventListener("click",()=>{const t=document.querySelector(`[data-f="${e.dataset.jump}"]`);t&&!t.classList.contains("is-on")&&t.click()})),document.querySelectorAll("[data-f]").forEach(e=>e.addEventListener("click",()=>{e.classList.contains("is-on")||(document.querySelectorAll("[data-f]").forEach(t=>t.classList.toggle("is-on",t===e)),M(e.dataset.f))}));let L;const N=document.createElement("style");if(N.textContent=".rv{transition:opacity .9s var(--ease),transform 1.1s var(--ease)}.rv.in{opacity:1;transform:none}",document.head.appendChild(N),M("all"),I(document.querySelectorAll(".rv")),document.querySelectorAll("[data-chars]").forEach(e=>{e.innerHTML=e.textContent.trim().split(/\n/).map(t=>t.trim().split(/\s+/).filter(Boolean).map(s=>`<span class="wd">${[...s].map(n=>`<span class="ch"><span>${a(n)}</span></span>`).join("")}</span>`).join(" ")).join("<br>")}),y(),(document.fonts?document.fonts.ready:Promise.resolve()).then(y),addEventListener("resize",()=>{clearTimeout(y._t),y._t=setTimeout(y,120)}),v(),(document.fonts?document.fonts.ready:Promise.resolve()).then(v),addEventListener("resize",()=>{clearTimeout(v._t),v._t=setTimeout(v,100)}),!f&&window.gsap&&gsap.from("[data-chars] .ch>span",{yPercent:110,duration:1.1,stagger:.025,ease:"expo.out",delay:.1}),!f&&window.Lenis){const e=new Lenis({lerp:.1});window.__lenis=e;const t=s=>{e.raf(s),requestAnimationFrame(t)};requestAnimationFrame(t)}const U=(e,t)=>{const s=e&&e.length>1&&document.querySelector(e);return s?(window.__lenis?window.__lenis.scrollTo(s,{offset:-70,immediate:!!t}):s.scrollIntoView(),!0):!1};document.addEventListener("click",e=>{const t=e.target.closest("a");if(!t)return;const s=new URL(t.href,location.href),n=r=>r.replace(/index\.html$/,"");if(n(s.pathname)===n(location.pathname)&&s.hash){U(s.hash)&&(e.preventDefault(),history.replaceState(null,"",s.hash));return}if(!(t.target==="_blank"||s.origin!==location.origin||e.metaKey||e.ctrlKey)){if(D){e.preventDefault(),s.searchParams.set("preview","1"),location.href=s.href;return}f||(e.preventDefault(),document.body.style.transition="opacity .25s",document.body.style.opacity="0",setTimeout(()=>{location.href=s.href},230))}}),addEventListener("pageshow",()=>{document.body.style.opacity="1"}),location.hash&&setTimeout(()=>U(location.hash,!0),60),document.querySelectorAll("[data-copy]").forEach(e=>e.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(e.dataset.copy)}catch{const s=document.createElement("textarea");s.value=e.dataset.copy,document.body.appendChild(s),s.select();try{document.execCommand("copy")}catch{}s.remove()}e.classList.add("is-done"),clearTimeout(e._t),e._t=setTimeout(()=>e.classList.remove("is-done"),1800)}));const A=document.querySelector(".dots"),u=A.getContext("2d"),m=50,q=m*6,ie=m*.25,G=q*1.25,oe=m*.32,K=e=>e*e*(3-2*e),re=(e,t)=>1-Math.pow(1-e,t);let $=null,l={x:0,y:0,from:0,to:0,t0:0,ms:1,p:2},P=0;const Y=e=>l.from+(l.to-l.from)*re(Math.min(1,(e-l.t0)/l.ms),l.p),b=()=>{P||=requestAnimationFrame(R)},B=(e,t,s)=>{l=Object.assign(l,{from:Y(performance.now()),to:e,t0:performance.now(),ms:t,p:s}),b()};o.dots||(A.style.display="none"),W(),addEventListener("resize",W),addEventListener("scroll",b,{passive:!0}),Q&&!f&&(addEventListener("pointermove",e=>{e.pointerType==="mouse"&&($={x:e.clientX,y:e.clientY},b())},{passive:!0}),addEventListener("pointerdown",e=>{e.pointerType==="mouse"&&(l.x=e.clientX,l.y=e.clientY,B(1,250,2))},{passive:!0}),addEventListener("pointerup",()=>B(0,600,3)),document.documentElement.addEventListener("pointerleave",()=>{$=null,b()}))}
