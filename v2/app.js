@@ -14,7 +14,12 @@ try {
 } catch (e) {}
 const S = window.SITE, CATS = window.CATEGORIES, WORKS = window.WORKS;
 // 레이아웃 설정 (관리자 페이지 → 레이아웃 탭)
-const L = Object.assign({ sections: ["work", "fields", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true, maxWidth: 1680 }, S.layout || {});
+const L = Object.assign({ sections: ["work", "skills", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true, maxWidth: 1680 }, S.layout || {});
+// 예전 "분류 목록(fields)" 구역은 SKILLS 구역으로 바뀜
+L.sections = L.sections.map(k => k === "fields" ? "skills" : k);
+L.hiddenSections = (L.hiddenSections || []).map(k => k === "fields" ? "skills" : k);
+// 툴 목록 (관리자 → 텍스트 → SKILLS)
+const SKILLS = Array.isArray(S.skills) ? S.skills : [{ group: "2D", tools: ["Photoshop", "Illustrator", "InDesign", "Figma"] }, { group: "3D", tools: ["Blender", "Cinema 4D"] }, { group: "AI", tools: ["Midjourney", "Firefly", "ChatGPT"] }];
 // 콘텐츠 최대 폭 (2560 이상이면 제한 없음)
 document.documentElement.style.setProperty("--maxw", (+L.maxWidth >= 2560 ? 100000 : (+L.maxWidth || 1680)) + "px");
 // 이름 표기 (좁은 화면에서는 짧은 이름)
@@ -79,16 +84,16 @@ const pages = {
         </div>
         <div class="board${L.stagger ? "" : " board--grid"}" id="board"></div>
       </section>`,
-      fields: () => `
-      <section class="sec" id="fields">
-        <div class="sh rv"><h2><b>Things I design<br>by field</b></h2><span>${CATS.length} Categories</span></div>
-        <ul class="rows">${CATS.map((c, i) => `
-          <li><a class="row rv" href="#work" data-jump="${esc(c.id)}">
+      skills: () => `
+      <section class="sec" id="skills">
+        <div class="sh rv"><h2><b>Skills</b></h2><span>Tools I use</span></div>
+        <ul class="rows">${SKILLS.map((g, i) => `
+          <li><div class="row row--skill rv">
             <span class="row__n">${String(i + 1).padStart(2, "0")}</span>
-            <span class="row__t">${esc(c.label)}</span>
-            <span class="row__d">${esc(catDesc(c))} · ${byCat(c.id).length} work${byCat(c.id).length > 1 ? "s" : ""}</span>
-            <span class="row__v">View <i>→</i></span>
-          </a></li>`).join("")}
+            <span class="row__t">${esc(g.group)}</span>
+            <span class="row__d">${(g.tools || []).map(esc).join(" · ")}</span>
+            <span class="row__v">${(g.tools || []).length} tool${(g.tools || []).length === 1 ? "" : "s"}</span>
+          </div></li>`).join("")}
         </ul>
       </section>`,
       about: () => `

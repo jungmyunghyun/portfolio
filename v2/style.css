@@ -144,6 +144,9 @@ main,.ftr{position:relative;z-index:1}
   .board--grid .w:nth-child(n){grid-column:auto}
   .row{grid-template-columns:32px minmax(0,1fr) auto}
   .row__d{display:none}
+  /* SKILLS: 휴대폰에서도 툴 목록은 제목 아래에 보이게 */
+  .row--skill{grid-template-columns:32px minmax(0,1fr) auto;row-gap:4px}
+  .row--skill .row__d{display:block;grid-column:2/-1;grid-row:2;font-size:14px}
   .sec{margin-top:14vh}
   .p-cover{justify-content:center}
   .p-cover img{width:100%;max-height:none}

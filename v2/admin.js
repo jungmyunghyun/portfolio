@@ -14,13 +14,17 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const DRAFT = "pf-admin-draft", CFG = "pf-admin-github";
-const LAYOUT0 = { sections: ["work", "fields", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true, maxWidth: 1680 };
-const SEC_NAMES = { work: "작업 목록 (Selected work)", fields: "분류 목록 (By field)", about: "소개 (About)", experience: "경력 (Experience)" };
+const LAYOUT0 = { sections: ["work", "skills", "about", "experience"], hiddenSections: [], frame: "fit", maxCardHeight: 82, stagger: true, dots: true, maxWidth: 1680 };
+const SEC_NAMES = { work: "작업 목록 (Selected work)", skills: "툴 목록 (Skills)", about: "소개 (About)", experience: "경력 (Experience)" };
 
 /* ---------- 데이터 ---------- */
 const fromSite = () => {
   const d = clone({ SITE: window.SITE, CATEGORIES: window.CATEGORIES, WORKS: window.WORKS_ALL || window.WORKS });
   d.SITE.layout = Object.assign(clone(LAYOUT0), d.SITE.layout || {});
+  const fix = k => k === "fields" ? "skills" : k;
+  d.SITE.layout.sections = d.SITE.layout.sections.map(fix);
+  d.SITE.layout.hiddenSections = (d.SITE.layout.hiddenSections || []).map(fix);
+  if (!Array.isArray(d.SITE.skills)) d.SITE.skills = [{ group: "2D", tools: ["Photoshop", "Illustrator", "InDesign", "Figma"] }, { group: "3D", tools: ["Blender", "Cinema 4D"] }, { group: "AI", tools: ["Midjourney", "Firefly", "ChatGPT"] }];
   d.WORKS.forEach(w => { w.images = w.images || []; w.focus = w.focus || "50% 50%"; w.hidden = !!w.hidden; });
   return d;
 };
@@ -125,6 +129,17 @@ function paneText() {
     <h3>소개 (About)</h3>
     ${field("소개 글", "SITE.about", { area: 1, rows: 7, t: "paras", hint: "빈 줄로 문단을 나눠요" })}
     ${field("잘하는 분야 (Expertise)", "SITE.services", { area: 1, rows: 5, t: "lines", hint: "한 줄에 하나씩" })}
+    <h3>SKILLS (툴 목록)</h3>
+    <p class="note">그룹 이름(예: 2D)과 툴을 적어요. 툴은 한 줄에 하나씩 쓰면 사이트에 "·"로 이어져 보여요.</p>
+    <div id="skillList">${D.SITE.skills.map((g, i) => `
+      <div class="item"><div class="ib" style="border:0;padding:10px">
+        <div class="row"><input type="text" data-k="SITE.skills.${i}.group" placeholder="그룹 이름 (예: 2D)" aria-label="그룹 이름">
+          <button class="btn icon" data-act="sk-up" data-i="${i}" aria-label="위로">↑</button>
+          <button class="btn icon" data-act="sk-down" data-i="${i}" aria-label="아래로">↓</button>
+          <button class="btn icon danger" data-act="sk-del" data-i="${i}" aria-label="삭제">✕</button></div>
+        <textarea data-k="SITE.skills.${i}.tools" data-t="lines" rows="4" placeholder="Photoshop&#10;Illustrator" aria-label="툴 목록"></textarea>
+      </div></div>`).join("")}</div>
+    <button class="btn sm" data-act="sk-add">+ 그룹 추가</button>
     <h3>경력 (Experience)</h3>
     <div id="expList">${D.SITE.experience.map((e, i) => `
       <div class="item"><div class="ib" style="border:0;padding:10px">
@@ -283,6 +298,10 @@ document.addEventListener("click", async e => {
     case "g-up": move(W.images, j, -1); break;
     case "g-down": move(W.images, j, 1); break;
     case "g-del": W.images.splice(j, 1); break;
+    case "sk-add": D.SITE.skills.push({ group: "", tools: [] }); break;
+    case "sk-del": D.SITE.skills.splice(i, 1); break;
+    case "sk-up": move(D.SITE.skills, i, -1); break;
+    case "sk-down": move(D.SITE.skills, i, 1); break;
     case "exp-add": D.SITE.experience.push({ year: "", title: "", place: "" }); break;
     case "exp-del": D.SITE.experience.splice(i, 1); break;
     case "exp-up": move(D.SITE.experience, i, -1); break;

@@ -43,10 +43,15 @@ window.SITE = {
   "shortName": "MYUNGHYUN",
   "heroTitle": "Graphic Designer",
   "lead": "**정보를 정확하게** 정리하고, 브랜드가 **오래 기억되도록** 만드는 그래픽 디자이너입니다. 심포지엄부터 패키지까지 매체에 맞는 언어로 풀어냅니다.",
+  "skills": [
+    { "group": "2D", "tools": ["Photoshop", "Illustrator", "InDesign", "Figma"] },
+    { "group": "3D", "tools": ["Blender", "Cinema 4D"] },
+    { "group": "AI", "tools": ["Midjourney", "Firefly", "ChatGPT"] }
+  ],
   "layout": {
     "sections": [
       "work",
-      "fields",
+      "skills",
       "about",
       "experience"
     ],
