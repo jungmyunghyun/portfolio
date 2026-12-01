@@ -81,7 +81,7 @@
         </div>
         <div class="proj-cover__media reveal-mask"><img src="${o(t.cover)}" alt="${o(t.title)} 대표 이미지"></div>
       </section>
-      <div class="gallery">${t.images.map((i,d)=>`<figure class="reveal-up"><img src="${o(i)}" alt="${o(t.title)} 상세 이미지 ${d+1}" loading="lazy" decoding="async"></figure>`).join("")}</div>
+      <div class="gallery">${t.images.filter(i=>typeof i=="string").map((i,d)=>`<figure class="reveal-up"><img src="${o(i)}" alt="${o(t.title)} 상세 이미지 ${d+1}" loading="lazy" decoding="async"></figure>`).join("")}</div>
       <a class="next" href="project.html?id=${encodeURIComponent(s.id)}" data-cursor="view">
         <div class="next__label">Next project</div>
         <div class="next__title" data-split>${o(s.title)}</div>
