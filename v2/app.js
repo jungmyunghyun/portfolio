@@ -70,126 +70,23 @@ const footer = `
     <span class="fit rv" data-fit>${esc(NAME)}</span>
   </footer>`;
 
-/* ---------- 작업 기획 (컨셉 · 문제/해결 · 의도 · 산출물 · 과정) ----------
-   data: w.plan = { concept, keywords[], stats[{v,l}], problem[], solution[], intent,
-                    palette[hex], deliverables[{name,spec}], process[{t,d}] }
-   비어 있는 항목은 그리지 않아요. 블록 사이사이에 상세 이미지가 나눠 들어가요. */
-const has = v => Array.isArray(v) ? v.some(x => x && (typeof x === "string" ? x.trim() : Object.values(x).some(y => String(y || "").trim()))) : !!String(v || "").trim();
-const clean = a => (a || []).filter(x => x && (typeof x === "string" ? x.trim() : Object.values(x).some(y => String(y || "").trim())));
-const head = (n, t) => `<div class="pl-h rv"><span>${String(n).padStart(2, "0")}</span><b>${t}</b></div>`;
-function venn(kw) {
-  const k = kw.slice(0, 3), n = k.length;
-  const P = { 1: [[180, 150]], 2: [[135, 150], [225, 150]], 3: [[180, 112], [128, 200], [232, 200]] }[n];
-  const lab = { 1: [[180, 150, "middle"]], 2: [[78, 150, "middle"], [282, 150, "middle"]], 3: [[180, 22, "middle"], [44, 268, "start"], [316, 268, "end"]] }[n];
-  return `<svg class="venn" viewBox="0 0 360 300" role="img" aria-label="키워드: ${esc(k.join(", "))}">
-    ${P.map(([x, y], i) => `<circle class="vc" style="--i:${i}" cx="${x}" cy="${y}" r="${n === 1 ? 100 : 82}"/>`).join("")}
-    ${n > 1 ? `<text class="vmid" x="180" y="${n === 3 ? 172 : 154}" text-anchor="middle">CONCEPT</text>` : ""}
-    ${lab.map(([x, y, a], i) => `<text class="vt" x="${x}" y="${y + (n === 1 ? 6 : 0)}" text-anchor="${a}">${esc(k[i])}</text>`).join("")}
-  </svg>`;
-}
-function scaleChart(items) {
-  // "6000x4500mm" → 실제 비율, 같은 단위끼리는 실제 크기 비교
-  const parse = s => { const m = String(s || "").replace(/[×*X]/g, "x").match(/([\d.]+)\s*x\s*([\d.]+)\s*(mm|cm|px|m)?/i); return m ? { w: +m[1], h: +m[2], u: (m[3] || "").toLowerCase() } : null; };
-  const rows = items.map(d => ({ ...d, dim: parse(d.spec) }));
-  const max = {};
-  rows.forEach(r => { if (r.dim) max[r.dim.u] = Math.max(max[r.dim.u] || 0, r.dim.w, r.dim.h); });
-  let lastU = null;
-  return `<div class="scale">${rows.map((r, i) => {
-    const u = r.dim ? r.dim.u : "";
-    const mark = r.dim && lastU !== null && u !== lastU && Object.keys(max).length > 1 ? `<span class="sc-u">${esc(u.toUpperCase() || "—")}</span>` : "";
-    if (r.dim) lastU = u;
-    let box;
-    if (r.dim) {
-      const k = 150 / max[r.dim.u];
-      const w = Math.max(8, r.dim.w * k), h = Math.max(8, r.dim.h * k);
-      box = `<i class="sb" style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px"></i>`;
-    } else box = `<i class="sb sb--x">${esc(r.spec || "")}</i>`;
-    return mark + `<figure class="sc rv" style="--d:${i * 50}ms">${box}<figcaption><b>${esc(r.name || "")}</b>${r.dim ? `<span>${esc(r.spec)}</span>` : ""}</figcaption></figure>`;
-  }).join("")}</div>`;
-}
-function planBlocks(w) {
-  const p = w.plan || {}, out = [];
-  let n = 0;
-  const kw = clean(p.keywords), stats = clean(p.stats);
-  if (has(p.concept) || kw.length) out.push(`
-    <section class="pl pl--concept">${head(++n, "Concept")}
-      <div class="pl-c">
-        <div><p class="pl-big rv">${bold(p.concept || "")}</p>
-          ${stats.length ? `<dl class="stats rv">${stats.map(s => `<div><dt>${esc(s.v)}</dt><dd>${esc(s.l)}</dd></div>`).join("")}</dl>` : ""}</div>
-        ${kw.length ? `<div class="rv">${venn(kw)}</div>` : ""}
-      </div>
-    </section>`);
-  const pr = clean(p.problem), so = clean(p.solution);
-  if (pr.length || so.length) {
-    const len = Math.max(pr.length, so.length);
-    out.push(`
-    <section class="pl">${head(++n, "Challenge → Solution")}
-      <div class="ps">
-        <div class="ps-hd"><span>Challenge</span><span></span><span>Solution</span></div>
-        ${Array.from({ length: len }, (_, i) => `
-        <div class="ps-r rv">
-          <p class="ps-p"><em>${String(i + 1).padStart(2, "0")}</em>${esc(pr[i] || "")}</p>
-          <span class="ps-a" aria-hidden="true"><svg viewBox="0 0 80 12" preserveAspectRatio="none"><path d="M0 6H76M70 1l6 5-6 5"/></svg></span>
-          <p class="ps-s">${esc(so[i] || "")}</p>
-        </div>`).join("")}
-      </div>
-    </section>`);
-  }
-  const pal = clean(p.palette).filter(c => /^#?[0-9a-f]{3,8}$/i.test(c.trim())).map(c => (c.trim()[0] === "#" ? "" : "#") + c.trim());
-  if (has(p.intent)) out.push(`
-    <section class="pl">${head(++n, "Intent")}
-      <div class="pl-i">
-        <div class="pl-txt rv">${String(p.intent).split(/\n\s*\n/).map(t => `<p>${bold(t.trim())}</p>`).join("")}</div>
-        <div class="pal rv"${pal.length ? "" : " data-auto"}>
-          <div class="pal-lbl">Colour</div>
-          <div class="pal-bar">${pal.map(c => `<span style="background:${esc(c)};flex:1"><i>${esc(c.toUpperCase())}</i></span>`).join("")}</div>
-        </div>
-      </div>
-    </section>`);
-  const dl = clean(p.deliverables);
-  if (dl.length) out.push(`
-    <section class="pl">${head(++n, "Deliverables")}
-      <div class="pl-d"><p class="pl-cnt rv"><b>${dl.length}</b><span>종의 결과물${dl.some(d => /\d\s*[x×*X]\s*\d/.test(d.spec || "")) ? "<br>같은 단위끼리 실제 비율" : ""}</span></p>${scaleChart(dl)}</div>
-    </section>`);
-  const pc = clean(p.process);
-  if (pc.length) out.push(`
-    <section class="pl">${head(++n, "Process")}
-      <ol class="proc" style="--n:${pc.length}">${pc.map((s, i) => `<li class="rv"><span class="pn">${String(i + 1).padStart(2, "0")}</span><b>${esc(s.t || "")}</b><p>${esc(s.d || "")}</p></li>`).join("")}</ol>
-    </section>`);
-  return out;
-}
-const galImg = (w, s, n) => `<img class="rv" src="${esc(src(s))}" alt="${esc(w.title)} 상세 이미지 ${n + 1}" loading="lazy" decoding="async">`;
+/* ---------- 상세 구성: 이미지와 텍스트 블록을 순서대로 ----------
+   w.images 항목: "이미지 주소" 또는 { t: "소제목", b: "내용" } */
+const isText = g => g && typeof g === "object";
 function projectBody(w) {
-  const imgs = w.images || [], blocks = planBlocks(w);
-  if (!blocks.length) return `<div class="gallery">${imgs.map((s, n) => galImg(w, s, n)).join("")}</div>`;
-  // 블록 사이사이에 이미지를 고르게 나눠 넣기 (마지막 블록 뒤에 남은 이미지 전부)
-  const per = Math.max(1, Math.floor(imgs.length / blocks.length));
-  let k = 0;
-  return blocks.map((b, i) => {
-    const take = i === blocks.length - 1 ? imgs.length - k : Math.min(per, imgs.length - k);
-    const part = imgs.slice(k, k + take).map((s, j) => galImg(w, s, k + j)).join(""); k += take;
-    return b + (part ? `<div class="gallery">${part}</div>` : "");
-  }).join("");
-}
-// 대표 이미지에서 색상 뽑기 (같은 사이트 이미지만 가능 · 바깥 주소 이미지는 건너뜀)
-function autoPalette(url) {
-  return new Promise(res => {
-    const im = new Image(); im.crossOrigin = "anonymous";
-    im.onload = () => {
-      try {
-        const c = document.createElement("canvas"), S2 = 72; c.width = S2; c.height = Math.max(1, Math.round(S2 * im.naturalHeight / im.naturalWidth));
-        const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height);
-        const d = x.getImageData(0, 0, c.width, c.height).data, B = {};
-        for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; const key = (d[i] >> 4) + "," + (d[i + 1] >> 4) + "," + (d[i + 2] >> 4); const b = B[key] || (B[key] = [0, 0, 0, 0]); b[0] += d[i]; b[1] += d[i + 1]; b[2] += d[i + 2]; b[3]++; }
-        const cand = Object.values(B).map(b => ({ r: b[0] / b[3], g: b[1] / b[3], b: b[2] / b[3], n: b[3] })).sort((a, b) => b.n - a.n), pick = [];
-        for (const q of cand) { if (pick.length >= 5) break; if (pick.every(p => Math.hypot(p.r - q.r, p.g - q.g, p.b - q.b) > 56)) pick.push(q); else { const p = pick.find(p => Math.hypot(p.r - q.r, p.g - q.g, p.b - q.b) <= 56); if (p) p.n += q.n; } }
-        res(pick.map(p => ({ hex: "#" + [p.r, p.g, p.b].map(v => Math.round(v).toString(16).padStart(2, "0")).join(""), n: p.n, sat: (Math.max(p.r, p.g, p.b) - Math.min(p.r, p.g, p.b)) / 255 })));
-      } catch (e) { res(null); }
-    };
-    im.onerror = () => res(null); im.src = url;
+  let n = 0;
+  const items = (w.images || []).map(g => {
+    if (isText(g)) {
+      if (!String(g.t || "").trim() && !String(g.b || "").trim()) return "";
+      return `<section class="tb rv">
+        <h2 class="tb-h">${esc(g.t || "")}</h2>
+        <div class="tb-b">${String(g.b || "").split(/\n\s*\n/).map(t => `<p>${bold(t.trim()).replace(/\n/g, "<br>")}</p>`).join("")}</div>
+      </section>`;
+    }
+    return `<img class="rv" src="${esc(src(g))}" alt="${esc(w.title)} 상세 이미지 ${++n}" loading="lazy" decoding="async">`;
   });
+  return `<div class="gallery">${items.join("")}</div>`;
 }
-const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255); return .2126 * r + .7152 * g + .0722 * b; };
 
 /* ---------- 페이지 ---------- */
 const app = document.getElementById("app");
@@ -269,8 +166,7 @@ const pages = {
             <div><dt>${w.client ? "Client" : "Scope"}</dt><dd>${esc(w.client || SCOPE[w.cat] || "Design")}</dd></div>
             <div><dt>Role</dt><dd>Graphic Design</dd></div>
           </dl>
-          ${planBlocks(w).length && has(w.desc) ? `<p class="p-desc rv">${esc(w.desc)}</p>` : ""}
-        </div>
+                  </div>
         <div class="p-cover rv"><img src="${esc(src(w.cover))}" alt="${esc(w.title)} 대표 이미지"></div>
       </section>
       ${projectBody(w)}
@@ -283,21 +179,6 @@ const pages = {
 app.innerHTML = (pages[page] || pages.home)();
 app.insertAdjacentHTML("afterend", footer);
 
-/* 작업 기획: 색상 팔레트 자동 추출 + 포인트 색 */
-if (page === "project") {
-  const pw = WORKS[Math.max(0, WORKS.findIndex(w => w.id === qs.get("id")))];
-  const setAcc = hex => { if (hex) app.style.setProperty("--acc", hex); };
-  const manual = pw && pw.plan && clean(pw.plan.palette)[0];
-  if (manual) setAcc((manual.trim()[0] === "#" ? "" : "#") + manual.trim());
-  const auto = document.querySelector(".pal[data-auto]");
-  if (pw && pw.cover && (auto || !manual)) autoPalette(src(pw.cover)).then(pal => {
-    if (!pal || !pal.length) { if (auto) auto.remove(); return; }
-    if (!manual) setAcc((pal.slice().sort((a, b) => b.sat * b.sat * Math.sqrt(b.n) - a.sat * a.sat * Math.sqrt(a.n))[0] || pal[0]).hex);
-    if (auto) auto.querySelector(".pal-bar").innerHTML = pal.map(c => `<span style="background:${c.hex};flex:${c.n}"><i>${c.hex.toUpperCase()}</i></span>`).join("");
-    document.querySelectorAll(".pal-bar span").forEach(s => s.classList.toggle("lt", lum(s.querySelector("i").textContent) > .6));
-  });
-  document.querySelectorAll(".pal-bar span").forEach(s => s.classList.toggle("lt", lum(s.querySelector("i").textContent) > .6));
-}
 
 /* ---------- 작업 보드 + 필터 ---------- */
 const board = document.getElementById("board");

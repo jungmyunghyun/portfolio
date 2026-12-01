@@ -121,7 +121,7 @@ const pages = {
         </div>
         <div class="proj-cover__media reveal-mask"><img src="${esc(w.cover)}" alt="${esc(w.title)} 대표 이미지"></div>
       </section>
-      <div class="gallery">${w.images.map((src, n) => `<figure class="reveal-up"><img src="${esc(src)}" alt="${esc(w.title)} 상세 이미지 ${n + 1}" loading="lazy" decoding="async"></figure>`).join("")}</div>
+      <div class="gallery">${w.images.filter(g => typeof g === "string").map((src, n) => `<figure class="reveal-up"><img src="${esc(src)}" alt="${esc(w.title)} 상세 이미지 ${n + 1}" loading="lazy" decoding="async"></figure>`).join("")}</div>
       <a class="next" href="project.html?id=${encodeURIComponent(next.id)}" data-cursor="view">
         <div class="next__label">Next project</div>
         <div class="next__title" data-split>${esc(next.title)}</div>
